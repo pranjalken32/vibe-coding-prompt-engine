@@ -19,7 +19,7 @@ router.get('/', authMiddleware, checkPermission('read', 'tasks'), async (req, re
 // Create a new task template
 router.post('/', authMiddleware, checkPermission('create', 'tasks'), async (req, res) => {
   try {
-    const { name, title, description, priority, assigneeId } = req.body;
+    const { name, title, description, priority, tags, assigneeId } = req.body;
     const { orgId } = req.params;
     const createdBy = req.user.id;
 
@@ -29,6 +29,7 @@ router.post('/', authMiddleware, checkPermission('create', 'tasks'), async (req,
       title,
       description,
       priority,
+      tags,
       assigneeId,
       createdBy,
     });
@@ -70,7 +71,7 @@ router.get('/:id', authMiddleware, checkPermission('read', 'tasks'), async (req,
 // Update a task template
 router.put('/:id', authMiddleware, checkPermission('update', 'tasks'), async (req, res) => {
   try {
-    const { name, title, description, priority, assigneeId } = req.body;
+    const { name, title, description, priority, tags, assigneeId } = req.body;
     const { orgId, id } = req.params;
 
     const template = await TaskTemplate.findOne({ _id: id, orgId });
@@ -83,6 +84,7 @@ router.put('/:id', authMiddleware, checkPermission('update', 'tasks'), async (re
         title: template.title,
         description: template.description,
         priority: template.priority,
+        tags: template.tags,
         assigneeId: template.assigneeId
     };
 
@@ -90,6 +92,7 @@ router.put('/:id', authMiddleware, checkPermission('update', 'tasks'), async (re
     template.title = title;
     template.description = description;
     template.priority = priority;
+    template.tags = tags || [];
     template.assigneeId = assigneeId;
 
     await template.save();
@@ -136,6 +139,49 @@ router.delete('/:id', authMiddleware, checkPermission('delete', 'tasks'), async 
   }
 });
 
+// Duplicate a task template
+router.post('/:id/duplicate', authMiddleware, checkPermission('create', 'tasks'), async (req, res) => {
+  try {
+    const { orgId, id } = req.params;
+    const template = await TaskTemplate.findOne({ _id: id, orgId });
+
+    if (!template) {
+      return res.status(404).json({ success: false, data: null, error: 'Template not found' });
+    }
+
+    const duplicateName = `${template.name} (Copy)`;
+    const duplicate = new TaskTemplate({
+      orgId,
+      name: duplicateName,
+      title: template.title,
+      description: template.description,
+      priority: template.priority,
+      tags: template.tags,
+      assigneeId: template.assigneeId,
+      createdBy: req.user.id,
+    });
+
+    await duplicate.save();
+
+    await logAudit({
+      orgId,
+      userId: req.user.id,
+      action: 'created',
+      resource: 'task_template',
+      resourceId: duplicate._id,
+      changes: { name: duplicateName, duplicatedFrom: template._id },
+      ipAddress: req.ip,
+    });
+
+    res.status(201).json({ success: true, data: duplicate, error: null });
+  } catch (error) {
+    if (error.code === 11000) {
+      return res.status(400).json({ success: false, data: null, error: 'A template with that name already exists.' });
+    }
+    res.status(400).json({ success: false, data: null, error: error.message });
+  }
+});
+
 // Create a task from a template
 router.post('/:id/create-task', authMiddleware, checkPermission('create', 'tasks'), async (req, res) => {
     try {
@@ -146,13 +192,14 @@ router.post('/:id/create-task', authMiddleware, checkPermission('create', 'tasks
             return res.status(404).json({ success: false, data: null, error: 'Template not found' });
         }
 
-        const { title, description, priority, assigneeId } = template;
+        const { title, description, priority, tags, assigneeId } = template;
 
         const newTask = new Task({
             orgId,
             title: `${title}`,
             description,
             priority,
+            tags: tags || [],
             assigneeId,
             createdBy: req.user.id,
             status: 'open',

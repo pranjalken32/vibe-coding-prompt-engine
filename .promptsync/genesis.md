@@ -1,7 +1,7 @@
 # Genesis Prompt G1 — Enterprise Task Management Platform (ETMP)
 
-**Version:** G9 (Dev D — Comments & Activity Timeline)
-**Last Updated By:** Dev D (Windsurf)
+**Version:** G10 (Dev E — Task Templates & Recurring Tasks)
+**Last Updated By:** Dev E (Lovable)
 **Date:** 2026-06-14
 
 ---
@@ -232,9 +232,11 @@ frontend/
 - GET `/:id/activity` — Unified activity timeline (status changes, assignee changes, comments)
 - TaskComment model with orgId, taskId, userId, body, timestamps.
 
-### Task Templates & Recurring Tasks (Dev F)
+### Task Templates & Recurring Tasks (Dev E — Lovable, Run 5 Phase 2)
 - Admins can create, update, and delete reusable task templates with pre-filled fields.
-- Any user can create a new task from a template.
+- Added `tags` field to TaskTemplate model for template categorization.
+- POST `/:id/duplicate` — Duplicate an existing template (audit logged).
+- Any user can create a new task from a template (tags are carried over).
 - Users can set tasks to recur daily, weekly, or monthly.
 - A scheduled job runs daily to create new instances of recurring tasks.
 - Added a "Templates" page to manage task templates.
@@ -246,7 +248,7 @@ frontend/
 - **AuditLog:** orgId, userId, action, resource, resourceId, changes, ipAddress
 - **Notification:** orgId, recipientId, type (task_assigned/task_status_changed), title, message, taskId, triggeredBy, read, readAt — Added by Dev B
 - **TaskComment:** orgId, taskId, userId, body, timestamps — Added by Dev E
-- **TaskTemplate:** orgId, name, title, description, priority, assigneeId, createdBy, timestamps — Added by Dev F
+- **TaskTemplate:** orgId, name, title, description, priority, tags, assigneeId, createdBy, timestamps — Added by Dev F, enhanced by Dev E
 
 ---
 
@@ -263,3 +265,4 @@ frontend/
 | G7 | Dev B (Devin) | Security Enhancement — extracted BCRYPT_SALT_ROUNDS constant (12 rounds), verified priority badges | 2026-06-14 |
 | G8 | Dev C (Copilot) | Reports & Search/Filtering — added overdue-tasks report endpoint, added sortBy/sortOrder to task listing | 2026-06-14 |
 | G9 | Dev D (Windsurf) | Comments & Activity Timeline — extracted taskComments.js route, added delete comment endpoint, unified activity timeline | 2026-06-14 |
+| G10 | Dev E (Lovable) | Task Templates & Recurring Tasks — added tags field to TaskTemplate, duplicate template endpoint, tags carried to tasks | 2026-06-14 |

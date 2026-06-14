@@ -25,6 +25,7 @@ const taskTemplateSchema = new mongoose.Schema({
     enum: ['low', 'medium', 'high', 'critical'],
     default: 'medium',
   },
+  tags: [{ type: String, trim: true }],
   assigneeId: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'User',
