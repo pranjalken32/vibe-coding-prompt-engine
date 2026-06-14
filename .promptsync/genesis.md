@@ -38,11 +38,11 @@ const item = await Model.findById(req.params.id);
 
 Three roles exist: `admin`, `manager`, `member`. The permission matrix is in `backend/utils/permissions.js`:
 
-| Role | Tasks | Users | Audit Logs | Dashboard | Organization | Reports | Task Templates | Notifications |
-|------|-------|-------|-----------|-----------|-------------|---------|----------------|---------------|
-| admin | create, read, update, delete, assign | create, read, update, delete, changeRole | read | read | read, update | create, read | create, read, update, delete | read, update, delete |
-| manager | create, read, update, assign | read | read | read | — | read | create, read, update | read, update, delete |
-| member | create, read, update | read | — | read | — | read | read | read, update, delete |
+| Role | Tasks | Users | Audit Logs | Dashboard | Organization | Reports | Task Templates | Notifications | Comments |
+|------|-------|-------|-----------|-----------|-------------|---------|----------------|---------------|----------|
+| admin | create, read, update, delete, assign | create, read, update, delete, changeRole | read | read | read, update | create, read | create, read, update, delete | read, update, delete | create, read, update, delete |
+| manager | create, read, update, assign | read | read | read | — | read | create, read, update | read, update, delete | create, read, update |
+| member | create, read, update | read | — | read | — | read | read | read, update, delete | create, read, update |
 
 Every protected route MUST use:
 1. `authMiddleware` — verifies JWT token, attaches `req.user` (from `backend/middleware/auth.js`)
@@ -184,6 +184,13 @@ frontend/
 - `processRecurringTasks()` — Creates tasks from recurring templates based on schedule
 - `shouldCreateTask(schedule)` — Checks if a recurring task should be created today
 
+### Comments & Activity (backend/routes/comments.js)
+- GET `/api/v1/orgs/:orgId/tasks/:taskId/comments` — List comments for a task (orgId-filtered, RBAC)
+- POST `/api/v1/orgs/:orgId/tasks/:taskId/comments` — Add comment (audit logged, RBAC, notifies assignee/creator)
+- PUT `/api/v1/orgs/:orgId/comments/:id` — Update comment (audit logged, RBAC)
+- DELETE `/api/v1/orgs/:orgId/comments/:id` — Delete comment (audit logged, RBAC)
+- GET `/api/v1/orgs/:orgId/tasks/:taskId/activity` — Activity timeline merging comments + audit entries
+
 ### Notifications (backend/routes/notifications.js)
 - GET `/api/v1/orgs/:orgId/notifications` — List user notifications (orgId-filtered, RBAC)
 - PUT `/api/v1/orgs/:orgId/notifications/:id/read` — Mark notification read (audit logged, RBAC)
@@ -192,10 +199,11 @@ frontend/
 - Triggers: Task assignment, update, and completion create notifications (no self-notifications)
 
 ### Frontend Pages
-- Login, Register, Dashboard, Tasks (with TaskCard + TaskForm + search/filter bar), AuditLogs, Reports (with Canvas bar/line charts), Templates
+- Login, Register, Dashboard, Tasks (with TaskCard + TaskForm + search/filter bar), TaskDetail (with activity timeline), AuditLogs, Reports (with Canvas bar/line charts), Templates
 - Header with navigation links (Dashboard, Tasks, Reports, Templates, Audit Logs) + NotificationBell
 - NotificationBell component with dropdown, unread count badge, mark-read
 - NotificationPreferences component for toggling notification types
+- TaskCard links to TaskDetail page via View button
 - ProtectedRoute component for auth guards
 - AuthContext for state management
 - api.js utility with auth headers and base URL
@@ -207,6 +215,7 @@ frontend/
 - **AuditLog:** orgId, userId, action, resource, resourceId, changes, ipAddress
 - **TaskTemplate:** orgId, name, description, defaultStatus, defaultPriority, defaultTags, isRecurring, recurringSchedule (frequency, dayOfWeek, dayOfMonth, time), createdBy
 - **Notification:** orgId, userId, type (task_assigned/task_updated/task_completed/task_discussed/mention), title, message, relatedResource, relatedResourceId, isRead, triggeredBy
+- **TaskComment:** orgId, taskId, userId, content, editedAt
 
 ---
 
@@ -219,3 +228,4 @@ frontend/
 | G1.2 | Dev C (Devin) | Task Templates & Recurring Tasks — template CRUD, recurring task utility | 2026-06-14 |
 | G1.3 | Dev D (Devin) | Notification System — notification CRUD, triggers in tasks, NotificationBell | 2026-06-14 |
 | G1.4 | Dev E (Devin) | Security & Priority UI — bcrypt 12 rounds, color-coded priority badges with borders | 2026-06-14 |
+| G1.5 | Dev F (Devin) | Comments & Activity Timeline — comment CRUD, activity timeline, TaskDetail page | 2026-06-14 |

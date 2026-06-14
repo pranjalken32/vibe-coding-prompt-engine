@@ -8,6 +8,7 @@ const ROLE_PERMISSIONS = {
     reports: ['create', 'read'],
     taskTemplates: ['create', 'read', 'update', 'delete'],
     notifications: ['read', 'update', 'delete'],
+    comments: ['create', 'read', 'update', 'delete'],
   },
   manager: {
     tasks: ['create', 'read', 'update', 'assign'],
@@ -17,6 +18,7 @@ const ROLE_PERMISSIONS = {
     reports: ['read'],
     taskTemplates: ['create', 'read', 'update'],
     notifications: ['read', 'update', 'delete'],
+    comments: ['create', 'read', 'update'],
   },
   member: {
     tasks: ['create', 'read', 'update'],
@@ -25,6 +27,7 @@ const ROLE_PERMISSIONS = {
     reports: ['read'],
     taskTemplates: ['read'],
     notifications: ['read', 'update', 'delete'],
+    comments: ['create', 'read', 'update'],
   },
 };
 

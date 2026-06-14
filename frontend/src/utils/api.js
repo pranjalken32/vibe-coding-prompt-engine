@@ -39,6 +39,10 @@ export const api = {
   getUsers: () => request('GET', `/orgs/${getOrgId()}/users`),
   updateUserRole: (id, role) => request('PUT', `/orgs/${getOrgId()}/users/${id}/role`, { role }),
 
+  getTaskActivity: (taskId) => request('GET', `/orgs/${getOrgId()}/tasks/${taskId}/activity`),
+  getTaskEntries: (taskId) => request('GET', `/orgs/${getOrgId()}/tasks/${taskId}/comments`),
+  addTaskEntry: (taskId, body) => request('POST', `/orgs/${getOrgId()}/tasks/${taskId}/comments`, body),
+
   getTemplates: () => request('GET', `/orgs/${getOrgId()}/task-templates`),
   getTemplate: (id) => request('GET', `/orgs/${getOrgId()}/task-templates/${id}`),
   createTemplate: (body) => request('POST', `/orgs/${getOrgId()}/task-templates`, body),

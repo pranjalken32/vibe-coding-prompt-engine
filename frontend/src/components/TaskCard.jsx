@@ -5,7 +5,10 @@ const priorityColors = {
   critical: { bg: '#fecaca', color: '#991b1b', border: '#fca5a5' },
 };
 
+import { useNavigate } from 'react-router-dom';
+
 export default function TaskCard({ task, onEdit, onDelete, canEdit, canDelete }) {
+  const navigate = useNavigate();
   const pColor = priorityColors[task.priority] || priorityColors.medium;
 
   return (
@@ -25,6 +28,7 @@ export default function TaskCard({ task, onEdit, onDelete, canEdit, canDelete })
         </div>
       </div>
       <div style={{ display: 'flex', gap: '6px' }}>
+        <button className="btn btn-secondary" onClick={() => navigate(`/tasks/${task._id}`)} style={{ padding: '4px 10px', fontSize: '12px' }}>View</button>
         {canEdit && <button className="btn btn-primary" onClick={() => onEdit(task)} style={{ padding: '4px 10px', fontSize: '12px' }}>Edit</button>}
         {canDelete && <button className="btn btn-danger" onClick={() => onDelete(task._id)} style={{ padding: '4px 10px', fontSize: '12px' }}>Delete</button>}
       </div>
