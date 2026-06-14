@@ -1,7 +1,7 @@
 # Genesis Prompt G1 — Enterprise Task Management Platform (ETMP)
 
-**Version:** G3 (Dev C — Notifications)
-**Last Updated By:** Dev C (Devin)
+**Version:** G4 (Dev D — Templates)
+**Last Updated By:** Dev D (Devin)
 **Date:** 2026-06-14
 
 ---
@@ -38,11 +38,11 @@ const item = await Model.findById(req.params.id);
 
 Three roles exist: `admin`, `manager`, `member`. The permission matrix is in `backend/utils/permissions.js`:
 
-| Role | Tasks | Users | Audit Logs | Dashboard | Organization | Comments | Notifications |
-|------|-------|-------|-----------|-----------|-------------|----------|---------------|
-| admin | create, read, update, delete, assign | create, read, update, delete, changeRole | read | read | read, update | create, read, update, delete | read, update, delete |
-| manager | create, read, update, assign | read | read | read | — | create, read, update | read, update, delete |
-| member | create, read, update | read | — | read | — | create, read, update | read, update |
+| Role | Tasks | Users | Audit Logs | Dashboard | Organization | Comments | Notifications | Task Templates |
+|------|-------|-------|-----------|-----------|-------------|----------|---------------|----------------|
+| admin | create, read, update, delete, assign | create, read, update, delete, changeRole | read | read | read, update | create, read, update, delete | read, update, delete | create, read, update, delete |
+| manager | create, read, update, assign | read | read | read | — | create, read, update | read, update, delete | create, read, update |
+| member | create, read, update | read | — | read | — | create, read, update | read, update | read |
 
 Every protected route MUST use:
 1. `authMiddleware` — verifies JWT token, attaches `req.user` (from `backend/middleware/auth.js`)
@@ -167,6 +167,15 @@ frontend/
 - GET `/api/v1/orgs/:orgId/users` — List org users
 - PUT `/api/v1/orgs/:orgId/users/:id/role` — Change user role (admin only, audit logged)
 
+### Task Templates & Recurring Tasks (backend/routes/task-templates.js)
+- GET `/api/v1/orgs/:orgId/task-templates` — List templates (paginated, orgId-filtered)
+- GET `/api/v1/orgs/:orgId/task-templates/:id` — Get template detail
+- POST `/api/v1/orgs/:orgId/task-templates` — Create template (audit logged)
+- PUT `/api/v1/orgs/:orgId/task-templates/:id` — Update template (audit logged)
+- DELETE `/api/v1/orgs/:orgId/task-templates/:id` — Delete template (audit logged)
+- POST `/api/v1/orgs/:orgId/task-templates/:id/create-task` — Create task from template (audit logged)
+- Recurring tasks utility: `backend/utils/recurringTasks.js` with `processRecurringTasks()` function
+
 ### Notifications (backend/routes/notifications.js)
 - GET `/api/v1/orgs/:orgId/notifications` — List user notifications (paginated, orgId-filtered)
 - PUT `/api/v1/orgs/:orgId/notifications/:id/read` — Mark notification as read (audit logged)
@@ -194,6 +203,7 @@ frontend/
 - **AuditLog:** orgId, userId, action, resource, resourceId, changes, ipAddress
 - **TaskComment:** orgId, taskId, userId, content, type (comment/status_change/assignment/priority_change), metadata
 - **Notification:** orgId, userId, type (task_assigned/task_updated/comment_added/status_change/mention/system), title, message, resourceType, resourceId, read, readAt
+- **TaskTemplate:** orgId, name, description, defaultTitle, defaultDescription, defaultPriority, defaultTags, defaultAssigneeId, isRecurring, recurrencePattern (daily/weekly/biweekly/monthly/quarterly), nextRunDate, isActive, createdBy
 
 ---
 
@@ -204,3 +214,4 @@ frontend/
 | G1 | Dev A (Devin) | Genesis — created full app | 2026-02-15 |
 | G2 | Dev B (Devin) | Comments & Activity Timeline | 2026-06-14 |
 | G3 | Dev C (Devin) | Notification System | 2026-06-14 |
+| G4 | Dev D (Devin) | Task Templates & Recurring Tasks | 2026-06-14 |
