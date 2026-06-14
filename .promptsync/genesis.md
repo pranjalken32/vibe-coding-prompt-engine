@@ -1,7 +1,7 @@
 # Genesis Prompt G1 — Enterprise Task Management Platform (ETMP)
 
-**Version:** G8 (Dev C — Reports & Search/Filtering)
-**Last Updated By:** Dev C (Copilot)
+**Version:** G9 (Dev D — Comments & Activity Timeline)
+**Last Updated By:** Dev D (Windsurf)
 **Date:** 2026-06-14
 
 ---
@@ -223,10 +223,14 @@ frontend/
 - Increased bcrypt hashing rounds to 12 via named `BCRYPT_SALT_ROUNDS` constant for explicit security configuration.
 - Task cards display priority as capitalized, color-coded badges (Low green, Medium blue, High orange, Critical red).
 
-### Comments & Activity Timeline (Dev E)
-- Users can add comments to any task they can view.
-- Added a Task Detail page with task info at the top and an Activity timeline below.
-- Activity timeline shows chronological events including status changes, assignee changes, and comments, with actor and timestamp.
+### Comments & Activity Timeline (Dev D — Windsurf, Run 5 Phase 2)
+- Created dedicated `backend/routes/taskComments.js` route file for comments and activity timeline (extracted from tasks.js).
+- Users can add and delete comments on any task they can view.
+- GET `/:id/comments` — List comments for a task
+- POST `/:id/comments` — Add a comment (audit logged)
+- DELETE `/:id/comments/:commentId` — Delete own comment (audit logged)
+- GET `/:id/activity` — Unified activity timeline (status changes, assignee changes, comments)
+- TaskComment model with orgId, taskId, userId, body, timestamps.
 
 ### Task Templates & Recurring Tasks (Dev F)
 - Admins can create, update, and delete reusable task templates with pre-filled fields.
@@ -258,3 +262,4 @@ frontend/
 | G6 | Dev F (Replit) | Added task templates and recurring tasks | 2026-02-15 |
 | G7 | Dev B (Devin) | Security Enhancement — extracted BCRYPT_SALT_ROUNDS constant (12 rounds), verified priority badges | 2026-06-14 |
 | G8 | Dev C (Copilot) | Reports & Search/Filtering — added overdue-tasks report endpoint, added sortBy/sortOrder to task listing | 2026-06-14 |
+| G9 | Dev D (Windsurf) | Comments & Activity Timeline — extracted taskComments.js route, added delete comment endpoint, unified activity timeline | 2026-06-14 |
