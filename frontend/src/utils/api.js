@@ -50,4 +50,9 @@ export const api = {
   getReportPriorityDistribution: () => request('GET', `/orgs/${getOrgId()}/reports/distribution/priority`),
   getReportTasksOverTime: () => request('GET', `/orgs/${getOrgId()}/reports/tasks-over-time`),
   getReportTeamWorkload: () => request('GET', `/orgs/${getOrgId()}/reports/team-workload`),
+
+  getComments: (taskId, query = '') => request('GET', `/orgs/${getOrgId()}/comments?taskId=${taskId}${query}`),
+  createComment: (body) => request('POST', `/orgs/${getOrgId()}/comments`, body),
+  updateComment: (id, body) => request('PUT', `/orgs/${getOrgId()}/comments/${id}`, body),
+  deleteComment: (id) => request('DELETE', `/orgs/${getOrgId()}/comments/${id}`),
 };

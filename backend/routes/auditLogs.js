@@ -10,10 +10,11 @@ router.use(authMiddleware);
 router.get('/', checkPermission('read', 'auditLogs'), async (req, res) => {
   try {
     const { orgId } = req.user;
-    const { page = 1, limit = 50, action, resource } = req.query;
+    const { page = 1, limit = 50, action, resource, resourceId } = req.query;
     const filter = { orgId };
     if (action) filter.action = action;
     if (resource) filter.resource = resource;
+    if (resourceId) filter.resourceId = resourceId;
 
     const total = await AuditLog.countDocuments(filter);
     const logs = await AuditLog.find(filter)

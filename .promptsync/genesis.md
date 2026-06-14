@@ -1,7 +1,7 @@
 # Genesis Prompt G1 — Enterprise Task Management Platform (ETMP)
 
-**Version:** G4 (Dev D — Reports & Search/Filtering)
-**Last Updated By:** Dev D (Windsurf)
+**Version:** G5 (Dev E — Comments & Activity Timeline)
+**Last Updated By:** Dev E (Lovable)
 **Date:** 2026-06-14
 
 ---
@@ -217,12 +217,40 @@ frontend/
 ### Frontend Pages — Added by Dev D
 - **Reports** (`frontend/src/pages/Reports.jsx`) — Four HTML5 Canvas charts: status pie, priority pie, tasks-over-time bar, team workload stacked bar. No external chart libraries.
 
+### Comments & Activity Timeline (Dev E)
+
+#### Backend — Comments API (backend/routes/comments.js)
+- GET `/api/v1/orgs/:orgId/comments?taskId=xxx` — List comments for a task (paginated, orgId-filtered)
+- GET `/api/v1/orgs/:orgId/comments/:id` — Get single comment
+- POST `/api/v1/orgs/:orgId/comments` — Create comment (audit logged)
+- PUT `/api/v1/orgs/:orgId/comments/:id` — Update comment (audit logged)
+- DELETE `/api/v1/orgs/:orgId/comments/:id` — Delete comment (admin only, audit logged)
+
+#### Backend — TaskComment Model (backend/models/TaskComment.js)
+- orgId, taskId, userId, body, timestamps (createdAt, updatedAt)
+- Compound index on (orgId, taskId, createdAt) for efficient queries
+
+#### Backend — Permissions (backend/utils/permissions.js)
+- admin: create, read, update, delete on comments
+- manager: create, read, update on comments
+- member: create, read, update on comments
+
+#### Frontend — Task Detail Page (frontend/src/pages/TaskDetail.jsx)
+- Shows full task info (title, description, status, priority, assignee, creator, due date, tags)
+- Activity timeline merging audit log entries and comments in chronological order
+- Timeline items have visual dots (blue for comments, grey for audit events) connected by a vertical line
+- Inline comment editing and deletion (admin can delete any; users can edit own)
+- Comment form at the bottom to add new comments
+
+#### Frontend — TaskCard Link
+- Task titles in the task list are now clickable links to the task detail page
 ### Data Models
 - **Organization:** name, slug, plan, settings
 - **User:** orgId, name, email, passwordHash, role, notificationPrefs, lastLoginAt
 - **Task:** orgId, title, description, status (open/in_progress/review/done), priority (low/medium/high/critical), assigneeId, createdBy, tags, dueDate, completedAt
 - **AuditLog:** orgId, userId, action, resource, resourceId, changes, ipAddress
 - **Notification:** orgId, recipientId, type (task_assigned/task_status_changed), title, message, taskId, triggeredBy, read, readAt — Added by Dev B
+- **TaskComment:** orgId, taskId, userId, body, createdAt, updatedAt — Added by Dev E
 
 ---
 
@@ -234,3 +262,4 @@ frontend/
 | G2 | Dev B (Devin) | Added notification system — model, API routes, bell icon with unread count dropdown, notification preferences page | 2026-02-15 |
 | G3 | Dev C (GitHub Copilot) | Strengthened password hashing (12 rounds) and added color-coded priority badges with capitalized labels | 2026-02-15 |
 | G4 | Dev D (Windsurf) | Added Reports module (4 endpoints + Canvas charts page) and Search/Filtering on Tasks page | 2026-06-14 |
+| G5 | Dev E (Lovable) | Added comments & activity timeline — TaskComment model, CRUD API, Task Detail page with merged timeline, clickable task titles | 2026-06-14 |
