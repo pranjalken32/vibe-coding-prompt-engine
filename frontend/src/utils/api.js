@@ -47,7 +47,7 @@ export const updateNotificationPreferences = (orgId, prefs) => api.put(`/orgs/${
 
 // Reports
 export const getReportTaskDistribution = (orgId) => api.get(`/orgs/${orgId}/reports/task-distribution`);
-export const getReportTasksOverTime = (orgId) => api.get(`/orgs/${orgId}/reports/tasks-completed-over-time`);
+export const getReportTasksOverTime = (orgId) => api.get(`/orgs/${orgId}/reports/tasks-over-time`);
 export const getReportTeamWorkload = (orgId) => api.get(`/orgs/${orgId}/reports/team-workload`);
 
 // Task Templates

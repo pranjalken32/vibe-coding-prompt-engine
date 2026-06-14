@@ -1,7 +1,7 @@
 # Genesis Prompt G1 — Enterprise Task Management Platform (ETMP)
 
-**Version:** G8 (Dev C — Comments & Activity Timeline)
-**Last Updated By:** Dev C (Copilot)
+**Version:** G9 (Dev D — Reports & Search/Filtering)
+**Last Updated By:** Dev D (Windsurf)
 **Date:** 2026-06-14
 
 ---
@@ -200,7 +200,14 @@ frontend/
 - **Clear Filters** — Button to reset all filters at once
 - All filters work together and update the task list in real time (debounced by React state)
 
-### Reports Module — Added by Dev D
+### Reports & Search/Filtering (Dev D — Windsurf)
+- Reports routes under `/api/v1/orgs/:orgId/reports` with `mergeParams: true` for proper orgId access from route params.
+- GET `/task-distribution` — Task counts grouped by status and priority (aggregation pipeline).
+- GET `/tasks-over-time` — Tasks completed per day over configurable period (default 30 days).
+- GET `/team-workload` — Task counts per assignee with status breakdown.
+- All report routes use `req.params.orgId` (not `req.user.orgId`) for consistent multi-tenancy filtering.
+- Fixed frontend API route mismatch (`tasks-completed-over-time` → `tasks-over-time`).
+- Fixed Reports.jsx to use named API exports instead of broken `{ api }` import.
 - **Reports page** (`frontend/src/pages/Reports.jsx`) — Accessible via "Reports" link in navigation (all roles can access)
 - **Task Distribution by Status** — Bar chart showing count of tasks in each status (Open, In Progress, Review, Done)
 - **Task Distribution by Priority** — Pie chart showing count of tasks by priority level (Low, Medium, High, Critical) with color-coded legend
@@ -259,3 +266,4 @@ frontend/
 | G6 | Dev F (Replit) | Added task templates and recurring tasks | 2026-02-15 |
 | G7 | Dev B (Devin) | Enhanced task templates with explicit permissions, tags, recurrence support; proper RBAC for templates resource | 2026-06-14 |
 | G8 | Dev C (Copilot) | Separated comment routes into dedicated file; added comments RBAC resource; unified activity timeline | 2026-06-14 |
+| G9 | Dev D (Windsurf) | Fixed reports routes to use req.params.orgId; added mergeParams; fixed frontend API route mismatch and imports | 2026-06-14 |

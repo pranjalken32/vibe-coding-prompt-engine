@@ -4,7 +4,7 @@ const User = require('../models/User');
 const { authMiddleware } = require('../middleware/auth');
 const { checkPermission } = require('../middleware/rbac');
 
-const router = express.Router();
+const router = express.Router({ mergeParams: true });
 
 router.use(authMiddleware);
 
@@ -12,7 +12,7 @@ router.use(authMiddleware);
 // Returns task counts by status and priority
 router.get('/task-distribution', checkPermission('read', 'reports'), async (req, res) => {
   try {
-    const { orgId } = req.user;
+    const { orgId } = req.params;
 
     const byStatus = await Task.aggregate([
       { $match: { orgId } },
@@ -40,7 +40,7 @@ router.get('/task-distribution', checkPermission('read', 'reports'), async (req,
 // Returns tasks completed per day over the last 30 days
 router.get('/tasks-over-time', checkPermission('read', 'reports'), async (req, res) => {
   try {
-    const { orgId } = req.user;
+    const { orgId } = req.params;
     const { days = 30 } = req.query;
     const startDate = new Date();
     startDate.setDate(startDate.getDate() - Number(days));
@@ -76,7 +76,7 @@ router.get('/tasks-over-time', checkPermission('read', 'reports'), async (req, r
 // Returns task counts per user (assignee)
 router.get('/team-workload', checkPermission('read', 'reports'), async (req, res) => {
   try {
-    const { orgId } = req.user;
+    const { orgId } = req.params;
 
     const workload = await Task.aggregate([
       { $match: { orgId, assigneeId: { $ne: null } } },
