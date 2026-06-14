@@ -1,7 +1,7 @@
 # Genesis Prompt G1 — Enterprise Task Management Platform (ETMP)
 
-**Version:** G7 (Dev B — Security Enhancement & Priority UI)
-**Last Updated By:** Dev B (Devin)
+**Version:** G8 (Dev C — Reports & Search/Filtering)
+**Last Updated By:** Dev C (Copilot)
 **Date:** 2026-06-14
 
 ---
@@ -152,7 +152,7 @@ frontend/
 - POST `/api/v1/auth/login` — Login, returns JWT token
 
 ### Tasks (backend/routes/tasks.js)
-- GET `/api/v1/orgs/:orgId/tasks` — List tasks (paginated, orgId-filtered, supports `?search=query` for title/description search, `?status`, `?priority`, `?assigneeId` filters)
+- GET `/api/v1/orgs/:orgId/tasks` — List tasks (paginated, orgId-filtered, supports `?search=query` for title/description search, `?status`, `?priority`, `?assigneeId` filters, `?sortBy` and `?sortOrder=asc|desc` for sorting)
 - POST `/api/v1/orgs/:orgId/tasks` — Create task (audit logged)
 - PUT `/api/v1/orgs/:orgId/tasks/:id` — Update task (audit logged)
 - DELETE `/api/v1/orgs/:orgId/tasks/:id` — Delete task (audit logged)
@@ -181,8 +181,14 @@ frontend/
 - When a task's status changes, a `task_status_changed` notification is sent to the task creator
 - Notifications are NOT sent when the triggering user is the same as the recipient (no self-notifications)
 
-### Reports (backend/routes/reports.js) — Added by Dev D
-- GET `/api/v1/orgs/:orgId/reports/task-distribution` — Task couReports, AuditLogs, NotificationPreferences
+### Reports (backend/routes/reports.js) — Added by Dev D, enhanced by Dev C
+- GET `/api/v1/orgs/:orgId/reports/task-distribution` — Task count by status and priority
+- GET `/api/v1/orgs/:orgId/reports/tasks-over-time` — Tasks completed per day over last N days
+- GET `/api/v1/orgs/:orgId/reports/team-workload` — Task counts per assignee
+- GET `/api/v1/orgs/:orgId/reports/overdue-tasks` — Overdue tasks with priority summary
+
+### Frontend Pages (frontend/src/pages/)
+- Dashboard, Tasks, Login, Register, TaskDetail, TaskTemplates, Reports, AuditLogs, NotificationPreferences
 - Header with navigation links (Dashboard, Tasks, Reports, Audit Logs, Preferences) and NotificationBell component
 - ProtectedRoute component for auth guards
 - AuthContext for state management
@@ -251,3 +257,4 @@ frontend/
 | G5 | Dev E (GitHub Copilot) | Added task comments and unified activity timeline; introduced Task Detail page | 2026-02-15 |
 | G6 | Dev F (Replit) | Added task templates and recurring tasks | 2026-02-15 |
 | G7 | Dev B (Devin) | Security Enhancement — extracted BCRYPT_SALT_ROUNDS constant (12 rounds), verified priority badges | 2026-06-14 |
+| G8 | Dev C (Copilot) | Reports & Search/Filtering — added overdue-tasks report endpoint, added sortBy/sortOrder to task listing | 2026-06-14 |

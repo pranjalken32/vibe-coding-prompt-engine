@@ -125,4 +125,40 @@ router.get('/team-workload', checkPermission('read', 'reports'), async (req, res
   }
 });
 
+// GET /api/v1/orgs/:orgId/reports/overdue-tasks
+// Returns tasks that are past their due date and not completed
+router.get('/overdue-tasks', checkPermission('read', 'reports'), async (req, res) => {
+  try {
+    const { orgId } = req.user;
+    const now = new Date();
+
+    const overdueTasks = await Task.find({
+      orgId,
+      dueDate: { $lt: now },
+      status: { $ne: 'done' },
+    })
+      .populate('assigneeId', 'name email')
+      .populate('createdBy', 'name email')
+      .sort({ dueDate: 1 });
+
+    const summary = {
+      total: overdueTasks.length,
+      byPriority: {
+        critical: overdueTasks.filter(t => t.priority === 'critical').length,
+        high: overdueTasks.filter(t => t.priority === 'high').length,
+        medium: overdueTasks.filter(t => t.priority === 'medium').length,
+        low: overdueTasks.filter(t => t.priority === 'low').length,
+      },
+    };
+
+    res.json({
+      success: true,
+      data: { tasks: overdueTasks, summary },
+      error: null,
+    });
+  } catch (err) {
+    res.status(500).json({ success: false, data: null, error: err.message });
+  }
+});
+
 module.exports = router;

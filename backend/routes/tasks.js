@@ -47,7 +47,7 @@ function safeStatusLabel(status) {
 router.get('/', checkPermission('read', 'tasks'), async (req, res) => {
   try {
     const { orgId } = req.user;
-    const { page = 1, limit = 20, status, priority, assigneeId, search } = req.query;
+    const { page = 1, limit = 20, status, priority, assigneeId, search, sortBy = 'createdAt', sortOrder = 'desc' } = req.query;
     const filter = { orgId };
     if (status) filter.status = status;
     if (priority) filter.priority = priority;
@@ -61,11 +61,16 @@ router.get('/', checkPermission('read', 'tasks'), async (req, res) => {
       ];
     }
 
+    // Build sort object from query params
+    const allowedSortFields = ['createdAt', 'updatedAt', 'dueDate', 'priority', 'status', 'title'];
+    const sortField = allowedSortFields.includes(sortBy) ? sortBy : 'createdAt';
+    const sortDirection = sortOrder === 'asc' ? 1 : -1;
+
     const total = await Task.countDocuments(filter);
     const tasks = await Task.find(filter)
       .populate('assigneeId', 'name email')
       .populate('createdBy', 'name email')
-      .sort({ createdAt: -1 })
+      .sort({ [sortField]: sortDirection })
       .skip((page - 1) * limit)
       .limit(Number(limit));
 
