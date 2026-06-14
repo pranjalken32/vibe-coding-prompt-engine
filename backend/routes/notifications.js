@@ -146,4 +146,26 @@ router.put('/preferences', checkPermission('update', 'notifications'), async (re
   }
 });
 
+// DELETE /api/v1/orgs/:orgId/notifications/read — Batch delete all read notifications
+router.delete('/read', checkPermission('update', 'notifications'), async (req, res) => {
+  try {
+    const { orgId, id: userId } = req.user;
+    const result = await Notification.deleteMany({ orgId, recipientId: userId, read: true });
+
+    await logAudit({
+      orgId,
+      userId,
+      action: 'deleted',
+      resource: 'notification',
+      resourceId: null,
+      changes: { deletedReadNotifications: result.deletedCount },
+      ipAddress: req.ip,
+    });
+
+    res.json({ success: true, data: { deletedCount: result.deletedCount }, error: null });
+  } catch (err) {
+    res.status(500).json({ success: false, data: null, error: err.message });
+  }
+});
+
 module.exports = router;

@@ -1,7 +1,7 @@
 # Genesis Prompt G1 — Enterprise Task Management Platform (ETMP)
 
-**Version:** G10 (Dev E — Task Templates & Recurring Tasks)
-**Last Updated By:** Dev E (Lovable)
+**Version:** G11 (Dev F — Notification System)
+**Last Updated By:** Dev F (Replit)
 **Date:** 2026-06-14
 
 ---
@@ -167,13 +167,16 @@ frontend/
 - GET `/api/v1/orgs/:orgId/users` — List org users
 - PUT `/api/v1/orgs/:orgId/users/:id/role` — Change user role (admin only, audit logged)
 
-### Notifications (backend/routes/notifications.js) — Added by Dev B
+### Notifications (backend/routes/notifications.js) — Added by Dev B, enhanced by Dev F
 - GET `/api/v1/orgs/:orgId/notifications` — List notifications for current user (paginated, supports `?unreadOnly=true`)
 - GET `/api/v1/orgs/:orgId/notifications/unread-count` — Get unread notification count
 - PUT `/api/v1/orgs/:orgId/notifications/:id/read` — Mark single notification as read (audit logged)
 - PUT `/api/v1/orgs/:orgId/notifications/mark-all-read` — Mark all notifications as read (audit logged)
+- DELETE `/api/v1/orgs/:orgId/notifications/read` — Batch delete all read notifications (audit logged)
 - GET `/api/v1/orgs/:orgId/notifications/preferences` — Get user's notification preferences
 - PUT `/api/v1/orgs/:orgId/notifications/preferences` — Update notification preferences (audit logged)
+
+**Notification types:** `task_assigned`, `task_status_changed`, `task_comment`, `task_due_soon`
 
 **Notification triggers (in backend/routes/tasks.js):**
 - When a task is created with an assignee, a `task_assigned` notification is sent to the assignee
@@ -246,7 +249,7 @@ frontend/
 - **User:** orgId, name, email, passwordHash, role, notificationPrefs, lastLoginAt
 - **Task:** orgId, title, description, status (open/in_progress/review/done), priority (low/medium/high/critical), assigneeId, createdBy, tags, dueDate, completedAt, isRecurring, recurrence, nextRecurrence
 - **AuditLog:** orgId, userId, action, resource, resourceId, changes, ipAddress
-- **Notification:** orgId, recipientId, type (task_assigned/task_status_changed), title, message, taskId, triggeredBy, read, readAt — Added by Dev B
+- **Notification:** orgId, recipientId, type (task_assigned/task_status_changed/task_comment/task_due_soon), title, message, taskId, triggeredBy, read, readAt — Added by Dev B, enhanced by Dev F
 - **TaskComment:** orgId, taskId, userId, body, timestamps — Added by Dev E
 - **TaskTemplate:** orgId, name, title, description, priority, tags, assigneeId, createdBy, timestamps — Added by Dev F, enhanced by Dev E
 
@@ -266,3 +269,4 @@ frontend/
 | G8 | Dev C (Copilot) | Reports & Search/Filtering — added overdue-tasks report endpoint, added sortBy/sortOrder to task listing | 2026-06-14 |
 | G9 | Dev D (Windsurf) | Comments & Activity Timeline — extracted taskComments.js route, added delete comment endpoint, unified activity timeline | 2026-06-14 |
 | G10 | Dev E (Lovable) | Task Templates & Recurring Tasks — added tags field to TaskTemplate, duplicate template endpoint, tags carried to tasks | 2026-06-14 |
+| G11 | Dev F (Replit) | Notification System — added task_comment and task_due_soon types, batch delete read notifications endpoint | 2026-06-14 |
