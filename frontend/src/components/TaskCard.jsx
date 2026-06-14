@@ -1,8 +1,8 @@
 const priorityColors = {
-  low: { bg: '#d1fae5', color: '#065f46' },
-  medium: { bg: '#dbeafe', color: '#1e40af' },
-  high: { bg: '#fed7aa', color: '#9a3412' },
-  critical: { bg: '#fecaca', color: '#991b1b' },
+  low: { bg: '#d1fae5', color: '#065f46', border: '#6ee7b7' },
+  medium: { bg: '#dbeafe', color: '#1e40af', border: '#93c5fd' },
+  high: { bg: '#fed7aa', color: '#9a3412', border: '#fdba74' },
+  critical: { bg: '#fecaca', color: '#991b1b', border: '#fca5a5' },
 };
 
 export default function TaskCard({ task, onEdit, onDelete, canEdit, canDelete }) {
@@ -14,7 +14,7 @@ export default function TaskCard({ task, onEdit, onDelete, canEdit, canDelete })
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
           <h3 style={{ fontSize: '16px', fontWeight: 600 }}>{task.title}</h3>
           <span className={`badge ${task.status}`}>{task.status}</span>
-          <span className="badge" style={{ background: pColor.bg, color: pColor.color }}>{task.priority}</span>
+          <span className="badge" style={{ background: pColor.bg, color: pColor.color, border: `1.5px solid ${pColor.border}`, fontWeight: 600 }}>{task.priority}</span>
         </div>
         {task.description && (
           <p style={{ fontSize: '14px', color: '#666', marginBottom: '8px' }}>{task.description}</p>

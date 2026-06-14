@@ -148,7 +148,7 @@ frontend/
 ## Existing Features (Dev A)
 
 ### Authentication (backend/routes/auth.js)
-- POST `/api/v1/auth/register` — Register user + create org (bcrypt 10 rounds)
+- POST `/api/v1/auth/register` — Register user + create org (bcrypt 12 rounds)
 - POST `/api/v1/auth/login` — Login, returns JWT token
 
 ### Tasks (backend/routes/tasks.js)
@@ -218,3 +218,4 @@ frontend/
 | G1.1 | Dev B (Devin) | Reports & Search/Filtering — reports endpoints, Canvas charts, task search/filter | 2026-06-14 |
 | G1.2 | Dev C (Devin) | Task Templates & Recurring Tasks — template CRUD, recurring task utility | 2026-06-14 |
 | G1.3 | Dev D (Devin) | Notification System — notification CRUD, triggers in tasks, NotificationBell | 2026-06-14 |
+| G1.4 | Dev E (Devin) | Security & Priority UI — bcrypt 12 rounds, color-coded priority badges with borders | 2026-06-14 |
