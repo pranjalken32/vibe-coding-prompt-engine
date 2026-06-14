@@ -32,6 +32,7 @@ export default function Header() {
         <div className="nav-links">
           <Link to="/">Dashboard</Link>
           <Link to="/tasks">Tasks</Link>
+          <Link to="/reports">Reports</Link>
           <Link to="/notifications" style={{ position: 'relative' }}>
             🔔
             {unreadCount > 0 && (

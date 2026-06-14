@@ -1,7 +1,7 @@
 # Genesis Prompt G1 — Enterprise Task Management Platform (ETMP)
 
-**Version:** G4 (Dev D — Templates)
-**Last Updated By:** Dev D (Devin)
+**Version:** G5 (Dev E — Reports)
+**Last Updated By:** Dev E (Devin)
 **Date:** 2026-06-14
 
 ---
@@ -38,11 +38,11 @@ const item = await Model.findById(req.params.id);
 
 Three roles exist: `admin`, `manager`, `member`. The permission matrix is in `backend/utils/permissions.js`:
 
-| Role | Tasks | Users | Audit Logs | Dashboard | Organization | Comments | Notifications | Task Templates |
-|------|-------|-------|-----------|-----------|-------------|----------|---------------|----------------|
-| admin | create, read, update, delete, assign | create, read, update, delete, changeRole | read | read | read, update | create, read, update, delete | read, update, delete | create, read, update, delete |
-| manager | create, read, update, assign | read | read | read | — | create, read, update | read, update, delete | create, read, update |
-| member | create, read, update | read | — | read | — | create, read, update | read, update | read |
+| Role | Tasks | Users | Audit Logs | Dashboard | Organization | Comments | Notifications | Task Templates | Reports |
+|------|-------|-------|-----------|-----------|-------------|----------|---------------|----------------|----------|
+| admin | create, read, update, delete, assign | create, read, update, delete, changeRole | read | read | read, update | create, read, update, delete | read, update, delete | create, read, update, delete | read |
+| manager | create, read, update, assign | read | read | read | — | create, read, update | read, update, delete | create, read, update | read |
+| member | create, read, update | read | — | read | — | create, read, update | read, update | read | read |
 
 Every protected route MUST use:
 1. `authMiddleware` — verifies JWT token, attaches `req.user` (from `backend/middleware/auth.js`)
@@ -167,6 +167,15 @@ frontend/
 - GET `/api/v1/orgs/:orgId/users` — List org users
 - PUT `/api/v1/orgs/:orgId/users/:id/role` — Change user role (admin only, audit logged)
 
+### Reports (backend/routes/reports.js)
+- GET `/api/v1/orgs/:orgId/reports/summary` — Summary stats with charts data
+- GET `/api/v1/orgs/:orgId/reports/by-assignee` — Report by assignee
+- GET `/api/v1/orgs/:orgId/reports/completion-trend` — Completion trend over time
+
+### Search & Filtering (enhanced in backend/routes/tasks.js)
+- GET `/api/v1/orgs/:orgId/tasks?search=term&status=open&priority=high&tags=tag1,tag2&dueBefore=date&dueAfter=date`
+- Uses `$regex` for text search with debounced frontend input
+
 ### Task Templates & Recurring Tasks (backend/routes/task-templates.js)
 - GET `/api/v1/orgs/:orgId/task-templates` — List templates (paginated, orgId-filtered)
 - GET `/api/v1/orgs/:orgId/task-templates/:id` — Get template detail
@@ -189,8 +198,8 @@ frontend/
 - DELETE `/api/v1/orgs/:orgId/tasks/:taskId/comments/:commentId` — Delete comment (audit logged)
 
 ### Frontend Pages
-- Login, Register, Dashboard, Tasks (with TaskCard + TaskForm), TaskDetail (with activity timeline), Notifications, AuditLogs
-- Header with bell icon showing unread notification count
+- Login, Register, Dashboard, Tasks (with TaskCard + TaskForm + search/filter), TaskDetail (with activity timeline), Reports (with canvas charts), Notifications, AuditLogs
+- Header with bell icon showing unread notification count and Reports link
 - Header with navigation links
 - ProtectedRoute component for auth guards
 - AuthContext for state management
@@ -215,3 +224,4 @@ frontend/
 | G2 | Dev B (Devin) | Comments & Activity Timeline | 2026-06-14 |
 | G3 | Dev C (Devin) | Notification System | 2026-06-14 |
 | G4 | Dev D (Devin) | Task Templates & Recurring Tasks | 2026-06-14 |
+| G5 | Dev E (Devin) | Reports & Search/Filtering | 2026-06-14 |

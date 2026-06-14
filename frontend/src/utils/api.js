@@ -39,6 +39,10 @@ export const api = {
   getUsers: () => request('GET', `/orgs/${getOrgId()}/users`),
   updateUserRole: (id, role) => request('PUT', `/orgs/${getOrgId()}/users/${id}/role`, { role }),
 
+  getReportSummary: () => request('GET', `/orgs/${getOrgId()}/reports/summary`),
+  getReportByAssignee: () => request('GET', `/orgs/${getOrgId()}/reports/by-assignee`),
+  getCompletionTrend: (days = 30) => request('GET', `/orgs/${getOrgId()}/reports/completion-trend?days=${days}`),
+
   getNotifications: (query = '') => request('GET', `/orgs/${getOrgId()}/notifications${query}`),
   markNotificationRead: (id) => request('PUT', `/orgs/${getOrgId()}/notifications/${id}/read`, {}),
   markAllNotificationsRead: () => request('PUT', `/orgs/${getOrgId()}/notifications/mark-all-read`, {}),
