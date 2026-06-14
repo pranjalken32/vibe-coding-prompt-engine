@@ -14,6 +14,7 @@ export default function Header() {
           <Link to="/">Dashboard</Link>
           <Link to="/tasks">Tasks</Link>
           <Link to="/reports">Reports</Link>
+          <Link to="/templates">Templates</Link>
           {(user.role === 'admin' || user.role === 'manager') && (
             <Link to="/audit-logs">Audit Logs</Link>
           )}

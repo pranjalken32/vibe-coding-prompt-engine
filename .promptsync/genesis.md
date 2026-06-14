@@ -38,11 +38,11 @@ const item = await Model.findById(req.params.id);
 
 Three roles exist: `admin`, `manager`, `member`. The permission matrix is in `backend/utils/permissions.js`:
 
-| Role | Tasks | Users | Audit Logs | Dashboard | Organization | Reports |
-|------|-------|-------|-----------|-----------|-------------|---------|
-| admin | create, read, update, delete, assign | create, read, update, delete, changeRole | read | read | read, update | create, read |
-| manager | create, read, update, assign | read | read | read | — | read |
-| member | create, read, update | read | — | read | — | read |
+| Role | Tasks | Users | Audit Logs | Dashboard | Organization | Reports | Task Templates |
+|------|-------|-------|-----------|-----------|-------------|---------|----------------|
+| admin | create, read, update, delete, assign | create, read, update, delete, changeRole | read | read | read, update | create, read | create, read, update, delete |
+| manager | create, read, update, assign | read | read | read | — | read | create, read, update |
+| member | create, read, update | read | — | read | — | read | read |
 
 Every protected route MUST use:
 1. `authMiddleware` — verifies JWT token, attaches `req.user` (from `backend/middleware/auth.js`)
@@ -173,9 +173,20 @@ frontend/
 - GET `/api/v1/orgs/:orgId/reports/overdue` — Overdue tasks report (orgId-filtered, RBAC)
 - POST `/api/v1/orgs/:orgId/reports/export` — Export tasks as CSV (audit logged, RBAC)
 
+### Task Templates (backend/routes/task-templates.js)
+- GET `/api/v1/orgs/:orgId/task-templates` — List templates (orgId-filtered, RBAC)
+- GET `/api/v1/orgs/:orgId/task-templates/:id` — Get template (orgId-filtered, RBAC)
+- POST `/api/v1/orgs/:orgId/task-templates` — Create template (audit logged, RBAC)
+- PUT `/api/v1/orgs/:orgId/task-templates/:id` — Update template (audit logged, RBAC)
+- DELETE `/api/v1/orgs/:orgId/task-templates/:id` — Delete template (audit logged, RBAC)
+
+### Recurring Tasks (backend/utils/recurringTasks.js)
+- `processRecurringTasks()` — Creates tasks from recurring templates based on schedule
+- `shouldCreateTask(schedule)` — Checks if a recurring task should be created today
+
 ### Frontend Pages
-- Login, Register, Dashboard, Tasks (with TaskCard + TaskForm + search/filter bar), AuditLogs, Reports (with Canvas bar/line charts)
-- Header with navigation links (Dashboard, Tasks, Reports, Audit Logs)
+- Login, Register, Dashboard, Tasks (with TaskCard + TaskForm + search/filter bar), AuditLogs, Reports (with Canvas bar/line charts), Templates
+- Header with navigation links (Dashboard, Tasks, Reports, Templates, Audit Logs)
 - ProtectedRoute component for auth guards
 - AuthContext for state management
 - api.js utility with auth headers and base URL
@@ -185,6 +196,7 @@ frontend/
 - **User:** orgId, name, email, passwordHash, role, notificationPrefs, lastLoginAt
 - **Task:** orgId, title, description, status (open/in_progress/review/done), priority (low/medium/high/critical), assigneeId, createdBy, tags, dueDate, completedAt
 - **AuditLog:** orgId, userId, action, resource, resourceId, changes, ipAddress
+- **TaskTemplate:** orgId, name, description, defaultStatus, defaultPriority, defaultTags, isRecurring, recurringSchedule (frequency, dayOfWeek, dayOfMonth, time), createdBy
 
 ---
 
@@ -194,3 +206,4 @@ frontend/
 |---------|-----------|--------|------|
 | G1 | Dev A (Devin) | Genesis — created full app | 2026-02-15 |
 | G1.1 | Dev B (Devin) | Reports & Search/Filtering — reports endpoints, Canvas charts, task search/filter | 2026-06-14 |
+| G1.2 | Dev C (Devin) | Task Templates & Recurring Tasks — template CRUD, recurring task utility | 2026-06-14 |

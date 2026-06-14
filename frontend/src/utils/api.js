@@ -39,6 +39,12 @@ export const api = {
   getUsers: () => request('GET', `/orgs/${getOrgId()}/users`),
   updateUserRole: (id, role) => request('PUT', `/orgs/${getOrgId()}/users/${id}/role`, { role }),
 
+  getTemplates: () => request('GET', `/orgs/${getOrgId()}/task-templates`),
+  getTemplate: (id) => request('GET', `/orgs/${getOrgId()}/task-templates/${id}`),
+  createTemplate: (body) => request('POST', `/orgs/${getOrgId()}/task-templates`, body),
+  updateTemplate: (id, body) => request('PUT', `/orgs/${getOrgId()}/task-templates/${id}`, body),
+  deleteTemplate: (id) => request('DELETE', `/orgs/${getOrgId()}/task-templates/${id}`),
+
   getReportSummary: () => request('GET', `/orgs/${getOrgId()}/reports/summary`),
   getReportCompletion: (days = 30) => request('GET', `/orgs/${getOrgId()}/reports/completion?days=${days}`),
   getReportOverdue: () => request('GET', `/orgs/${getOrgId()}/reports/overdue`),
