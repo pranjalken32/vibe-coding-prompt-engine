@@ -1,7 +1,7 @@
 # Genesis Prompt G1 — Enterprise Task Management Platform (ETMP)
 
-**Version:** G5 (Dev E — Reports)
-**Last Updated By:** Dev E (Devin)
+**Version:** G6 (Dev F — Security & Priority UI)
+**Last Updated By:** Dev F (Devin)
 **Date:** 2026-06-14
 
 ---
@@ -148,7 +148,7 @@ frontend/
 ## Existing Features (Dev A)
 
 ### Authentication (backend/routes/auth.js)
-- POST `/api/v1/auth/register` — Register user + create org (bcrypt 10 rounds)
+- POST `/api/v1/auth/register` — Register user + create org (bcrypt 12 rounds)
 - POST `/api/v1/auth/login` — Login, returns JWT token
 
 ### Tasks (backend/routes/tasks.js)
@@ -225,3 +225,4 @@ frontend/
 | G3 | Dev C (Devin) | Notification System | 2026-06-14 |
 | G4 | Dev D (Devin) | Task Templates & Recurring Tasks | 2026-06-14 |
 | G5 | Dev E (Devin) | Reports & Search/Filtering | 2026-06-14 |
+| G6 | Dev F (Devin) | Security (bcrypt 12) & Color-coded Priority Badges | 2026-06-14 |

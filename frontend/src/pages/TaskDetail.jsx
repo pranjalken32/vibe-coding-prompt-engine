@@ -4,10 +4,10 @@ import { useAuth } from '../context/AuthContext';
 import { api } from '../utils/api';
 
 const priorityColors = {
-  low: { bg: '#d1fae5', color: '#065f46' },
-  medium: { bg: '#dbeafe', color: '#1e40af' },
-  high: { bg: '#fed7aa', color: '#9a3412' },
-  critical: { bg: '#fecaca', color: '#991b1b' },
+  low: { bg: '#d1fae5', color: '#065f46', border: '#6ee7b7' },
+  medium: { bg: '#dbeafe', color: '#1e40af', border: '#93c5fd' },
+  high: { bg: '#fed7aa', color: '#9a3412', border: '#fdba74' },
+  critical: { bg: '#fecaca', color: '#991b1b', border: '#fca5a5' },
 };
 
 export default function TaskDetail() {
@@ -78,7 +78,7 @@ export default function TaskDetail() {
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
           <h2 style={{ margin: 0 }}>{task.title}</h2>
           <span className={`badge ${task.status}`}>{task.status}</span>
-          <span className="badge" style={{ background: pColor.bg, color: pColor.color }}>{task.priority}</span>
+          <span className="badge" style={{ background: pColor.bg, color: pColor.color, border: `1px solid ${pColor.border}`, fontWeight: 600 }}>{task.priority}</span>
         </div>
         {task.description && <p style={{ color: '#666', marginBottom: '8px' }}>{task.description}</p>}
         <div style={{ fontSize: '13px', color: '#9ca3af' }}>
