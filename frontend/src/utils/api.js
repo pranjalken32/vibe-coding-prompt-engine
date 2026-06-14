@@ -39,6 +39,11 @@ export const api = {
   getUsers: () => request('GET', `/orgs/${getOrgId()}/users`),
   updateUserRole: (id, role) => request('PUT', `/orgs/${getOrgId()}/users/${id}/role`, { role }),
 
+  getNotifications: (query = '') => request('GET', `/orgs/${getOrgId()}/notifications${query}`),
+  markNotificationRead: (id) => request('PUT', `/orgs/${getOrgId()}/notifications/${id}/read`, {}),
+  markAllNotificationsRead: () => request('PUT', `/orgs/${getOrgId()}/notifications/mark-all-read`, {}),
+  deleteNotification: (id) => request('DELETE', `/orgs/${getOrgId()}/notifications/${id}`),
+
   getComments: (taskId, query = '') => request('GET', `/orgs/${getOrgId()}/tasks/${taskId}/comments${query}`),
   createComment: (taskId, body) => request('POST', `/orgs/${getOrgId()}/tasks/${taskId}/comments`, body),
   updateComment: (taskId, commentId, body) => request('PUT', `/orgs/${getOrgId()}/tasks/${taskId}/comments/${commentId}`, body),

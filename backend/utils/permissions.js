@@ -6,6 +6,7 @@ const ROLE_PERMISSIONS = {
     dashboard: ['read'],
     organization: ['read', 'update'],
     comments: ['create', 'read', 'update', 'delete'],
+    notifications: ['read', 'update', 'delete'],
   },
   manager: {
     tasks: ['create', 'read', 'update', 'assign'],
@@ -13,12 +14,14 @@ const ROLE_PERMISSIONS = {
     auditLogs: ['read'],
     dashboard: ['read'],
     comments: ['create', 'read', 'update'],
+    notifications: ['read', 'update', 'delete'],
   },
   member: {
     tasks: ['create', 'read', 'update'],
     users: ['read'],
     dashboard: ['read'],
     comments: ['create', 'read', 'update'],
+    notifications: ['read', 'update'],
   },
 };
 

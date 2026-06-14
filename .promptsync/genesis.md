@@ -1,7 +1,7 @@
 # Genesis Prompt G1 — Enterprise Task Management Platform (ETMP)
 
-**Version:** G2 (Dev B — Comments)
-**Last Updated By:** Dev B (Devin)
+**Version:** G3 (Dev C — Notifications)
+**Last Updated By:** Dev C (Devin)
 **Date:** 2026-06-14
 
 ---
@@ -38,11 +38,11 @@ const item = await Model.findById(req.params.id);
 
 Three roles exist: `admin`, `manager`, `member`. The permission matrix is in `backend/utils/permissions.js`:
 
-| Role | Tasks | Users | Audit Logs | Dashboard | Organization | Comments |
-|------|-------|-------|-----------|-----------|-------------|----------|
-| admin | create, read, update, delete, assign | create, read, update, delete, changeRole | read | read | read, update | create, read, update, delete |
-| manager | create, read, update, assign | read | read | read | — | create, read, update |
-| member | create, read, update | read | — | read | — | create, read, update |
+| Role | Tasks | Users | Audit Logs | Dashboard | Organization | Comments | Notifications |
+|------|-------|-------|-----------|-----------|-------------|----------|---------------|
+| admin | create, read, update, delete, assign | create, read, update, delete, changeRole | read | read | read, update | create, read, update, delete | read, update, delete |
+| manager | create, read, update, assign | read | read | read | — | create, read, update | read, update, delete |
+| member | create, read, update | read | — | read | — | create, read, update | read, update |
 
 Every protected route MUST use:
 1. `authMiddleware` — verifies JWT token, attaches `req.user` (from `backend/middleware/auth.js`)
@@ -167,6 +167,12 @@ frontend/
 - GET `/api/v1/orgs/:orgId/users` — List org users
 - PUT `/api/v1/orgs/:orgId/users/:id/role` — Change user role (admin only, audit logged)
 
+### Notifications (backend/routes/notifications.js)
+- GET `/api/v1/orgs/:orgId/notifications` — List user notifications (paginated, orgId-filtered)
+- PUT `/api/v1/orgs/:orgId/notifications/:id/read` — Mark notification as read (audit logged)
+- PUT `/api/v1/orgs/:orgId/notifications/mark-all-read` — Mark all as read (audit logged)
+- DELETE `/api/v1/orgs/:orgId/notifications/:id` — Delete notification (audit logged)
+
 ### Comments & Activity Timeline (backend/routes/comments.js)
 - GET `/api/v1/orgs/:orgId/tasks/:taskId/comments` — List comments (paginated, orgId-filtered)
 - POST `/api/v1/orgs/:orgId/tasks/:taskId/comments` — Create comment (audit logged)
@@ -174,7 +180,8 @@ frontend/
 - DELETE `/api/v1/orgs/:orgId/tasks/:taskId/comments/:commentId` — Delete comment (audit logged)
 
 ### Frontend Pages
-- Login, Register, Dashboard, Tasks (with TaskCard + TaskForm), TaskDetail (with activity timeline), AuditLogs
+- Login, Register, Dashboard, Tasks (with TaskCard + TaskForm), TaskDetail (with activity timeline), Notifications, AuditLogs
+- Header with bell icon showing unread notification count
 - Header with navigation links
 - ProtectedRoute component for auth guards
 - AuthContext for state management
@@ -186,6 +193,7 @@ frontend/
 - **Task:** orgId, title, description, status (open/in_progress/review/done), priority (low/medium/high/critical), assigneeId, createdBy, tags, dueDate, completedAt
 - **AuditLog:** orgId, userId, action, resource, resourceId, changes, ipAddress
 - **TaskComment:** orgId, taskId, userId, content, type (comment/status_change/assignment/priority_change), metadata
+- **Notification:** orgId, userId, type (task_assigned/task_updated/comment_added/status_change/mention/system), title, message, resourceType, resourceId, read, readAt
 
 ---
 
@@ -195,3 +203,4 @@ frontend/
 |---------|-----------|--------|------|
 | G1 | Dev A (Devin) | Genesis — created full app | 2026-02-15 |
 | G2 | Dev B (Devin) | Comments & Activity Timeline | 2026-06-14 |
+| G3 | Dev C (Devin) | Notification System | 2026-06-14 |
