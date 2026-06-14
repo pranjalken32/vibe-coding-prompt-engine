@@ -45,6 +45,11 @@ export const api = {
   updateTemplate: (id, body) => request('PUT', `/orgs/${getOrgId()}/task-templates/${id}`, body),
   deleteTemplate: (id) => request('DELETE', `/orgs/${getOrgId()}/task-templates/${id}`),
 
+  getNotifications: (query = '') => request('GET', `/orgs/${getOrgId()}/notifications${query}`),
+  markNotificationRead: (id) => request('PUT', `/orgs/${getOrgId()}/notifications/${id}/read`),
+  markAllNotificationsRead: () => request('PUT', `/orgs/${getOrgId()}/notifications/read-all`),
+  deleteNotification: (id) => request('DELETE', `/orgs/${getOrgId()}/notifications/${id}`),
+
   getReportSummary: () => request('GET', `/orgs/${getOrgId()}/reports/summary`),
   getReportCompletion: (days = 30) => request('GET', `/orgs/${getOrgId()}/reports/completion?days=${days}`),
   getReportOverdue: () => request('GET', `/orgs/${getOrgId()}/reports/overdue`),

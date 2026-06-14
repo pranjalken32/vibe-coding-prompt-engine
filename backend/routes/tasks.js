@@ -1,5 +1,6 @@
 const express = require('express');
 const Task = require('../models/Task');
+const Notification = require('../models/Notification');
 const { authMiddleware } = require('../middleware/auth');
 const { checkPermission } = require('../middleware/rbac');
 const { logAudit } = require('../utils/auditHelper');
@@ -90,6 +91,19 @@ router.post('/', checkPermission('create', 'tasks'), async (req, res) => {
       ipAddress: req.ip,
     });
 
+    if (assigneeId && assigneeId.toString() !== userId.toString()) {
+      await Notification.create({
+        orgId,
+        userId: assigneeId,
+        type: 'task_assigned',
+        title: 'Task Assigned',
+        message: `You have been assigned to "${task.title}"`,
+        relatedResource: 'task',
+        relatedResourceId: task._id,
+        triggeredBy: userId,
+      });
+    }
+
     res.status(201).json({ success: true, data: task, error: null });
   } catch (err) {
     res.status(500).json({ success: false, data: null, error: err.message });
@@ -124,6 +138,20 @@ router.put('/:id', checkPermission('update', 'tasks'), async (req, res) => {
       changes: { before: oldValues, after: updates },
       ipAddress: req.ip,
     });
+
+    if (task.assigneeId && task.assigneeId.toString() !== userId.toString()) {
+      const notifType = updates.status === 'done' ? 'task_completed' : 'task_updated';
+      await Notification.create({
+        orgId,
+        userId: task.assigneeId,
+        type: notifType,
+        title: notifType === 'task_completed' ? 'Task Completed' : 'Task Updated',
+        message: `"${task.title}" has been ${notifType === 'task_completed' ? 'completed' : 'updated'}`,
+        relatedResource: 'task',
+        relatedResourceId: task._id,
+        triggeredBy: userId,
+      });
+    }
 
     res.json({ success: true, data: task, error: null });
   } catch (err) {

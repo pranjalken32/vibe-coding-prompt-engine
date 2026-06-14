@@ -38,11 +38,11 @@ const item = await Model.findById(req.params.id);
 
 Three roles exist: `admin`, `manager`, `member`. The permission matrix is in `backend/utils/permissions.js`:
 
-| Role | Tasks | Users | Audit Logs | Dashboard | Organization | Reports | Task Templates |
-|------|-------|-------|-----------|-----------|-------------|---------|----------------|
-| admin | create, read, update, delete, assign | create, read, update, delete, changeRole | read | read | read, update | create, read | create, read, update, delete |
-| manager | create, read, update, assign | read | read | read | — | read | create, read, update |
-| member | create, read, update | read | — | read | — | read | read |
+| Role | Tasks | Users | Audit Logs | Dashboard | Organization | Reports | Task Templates | Notifications |
+|------|-------|-------|-----------|-----------|-------------|---------|----------------|---------------|
+| admin | create, read, update, delete, assign | create, read, update, delete, changeRole | read | read | read, update | create, read | create, read, update, delete | read, update, delete |
+| manager | create, read, update, assign | read | read | read | — | read | create, read, update | read, update, delete |
+| member | create, read, update | read | — | read | — | read | read | read, update, delete |
 
 Every protected route MUST use:
 1. `authMiddleware` — verifies JWT token, attaches `req.user` (from `backend/middleware/auth.js`)
@@ -184,9 +184,18 @@ frontend/
 - `processRecurringTasks()` — Creates tasks from recurring templates based on schedule
 - `shouldCreateTask(schedule)` — Checks if a recurring task should be created today
 
+### Notifications (backend/routes/notifications.js)
+- GET `/api/v1/orgs/:orgId/notifications` — List user notifications (orgId-filtered, RBAC)
+- PUT `/api/v1/orgs/:orgId/notifications/:id/read` — Mark notification read (audit logged, RBAC)
+- PUT `/api/v1/orgs/:orgId/notifications/read-all` — Mark all read (audit logged, RBAC)
+- DELETE `/api/v1/orgs/:orgId/notifications/:id` — Delete notification (audit logged, RBAC)
+- Triggers: Task assignment, update, and completion create notifications (no self-notifications)
+
 ### Frontend Pages
 - Login, Register, Dashboard, Tasks (with TaskCard + TaskForm + search/filter bar), AuditLogs, Reports (with Canvas bar/line charts), Templates
-- Header with navigation links (Dashboard, Tasks, Reports, Templates, Audit Logs)
+- Header with navigation links (Dashboard, Tasks, Reports, Templates, Audit Logs) + NotificationBell
+- NotificationBell component with dropdown, unread count badge, mark-read
+- NotificationPreferences component for toggling notification types
 - ProtectedRoute component for auth guards
 - AuthContext for state management
 - api.js utility with auth headers and base URL
@@ -197,6 +206,7 @@ frontend/
 - **Task:** orgId, title, description, status (open/in_progress/review/done), priority (low/medium/high/critical), assigneeId, createdBy, tags, dueDate, completedAt
 - **AuditLog:** orgId, userId, action, resource, resourceId, changes, ipAddress
 - **TaskTemplate:** orgId, name, description, defaultStatus, defaultPriority, defaultTags, isRecurring, recurringSchedule (frequency, dayOfWeek, dayOfMonth, time), createdBy
+- **Notification:** orgId, userId, type (task_assigned/task_updated/task_completed/task_discussed/mention), title, message, relatedResource, relatedResourceId, isRead, triggeredBy
 
 ---
 
@@ -207,3 +217,4 @@ frontend/
 | G1 | Dev A (Devin) | Genesis — created full app | 2026-02-15 |
 | G1.1 | Dev B (Devin) | Reports & Search/Filtering — reports endpoints, Canvas charts, task search/filter | 2026-06-14 |
 | G1.2 | Dev C (Devin) | Task Templates & Recurring Tasks — template CRUD, recurring task utility | 2026-06-14 |
+| G1.3 | Dev D (Devin) | Notification System — notification CRUD, triggers in tasks, NotificationBell | 2026-06-14 |
