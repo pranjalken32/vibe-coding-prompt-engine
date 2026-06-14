@@ -186,11 +186,10 @@ router.put('/:id', checkPermission('update', 'tasks'), async (req, res) => {
     }
 
 
-    if (status === 'done' && !task.completedAt) {
+    if (status === 'done' && beforeChanges.status !== 'done') {
       task.completedAt = new Date();
     }
 
-    Object.assign(task, updates);
     await task.save();
 
     const afterChanges = {
@@ -215,10 +214,10 @@ router.put('/:id', checkPermission('update', 'tasks'), async (req, res) => {
       ipAddress: req.ip,
     });
 
-    if (updates.assigneeId && String(updates.assigneeId) !== String(oldValues.assigneeId)) {
+    if (assigneeId && String(assigneeId) !== String(oldAssigneeId || '')) {
       await createNotification({
         orgId,
-        recipientId: updates.assigneeId,
+        recipientId: assigneeId,
         type: 'task_assigned',
         title: 'New Task Assigned',
         message: `You have been assigned to task "${task.title}"`,
@@ -227,13 +226,13 @@ router.put('/:id', checkPermission('update', 'tasks'), async (req, res) => {
       });
     }
 
-    if (updates.status && updates.status !== oldValues.status && task.createdBy) {
+    if (status && status !== beforeChanges.status && task.createdBy) {
       await createNotification({
         orgId,
         recipientId: task.createdBy,
         type: 'task_status_changed',
         title: 'Task Status Updated',
-        message: `Task "${task.title}" status changed from "${oldValues.status}" to "${updates.status}"`,
+        message: `Task "${task.title}" status changed from "${beforeChanges.status}" to "${status}"`,
         taskId: task._id,
         triggeredBy: userId,
       });

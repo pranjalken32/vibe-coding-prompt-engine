@@ -1,7 +1,7 @@
 # Genesis Prompt G1 — Enterprise Task Management Platform (ETMP)
 
-**Version:** G10 (Dev E — Notification System)
-**Last Updated By:** Dev E (Lovable)
+**Version:** G11 (Dev F — Security Enhancement & Priority UI)
+**Last Updated By:** Dev F (Replit)
 **Date:** 2026-06-14
 
 ---
@@ -221,8 +221,11 @@ frontend/
 - **NotificationBell** (`frontend/src/components/NotificationBell.jsx`) — Bell icon in header with unread count badge, dropdown showing recent notifications, mark as read / mark all read. Polls unread count every 30 seconds. Closes on outside click.
 - **NotificationPreferences** (`frontend/src/pages/NotificationPreferences.jsx`) — Toggle page for email and in-app notification preferences with toggle switches. Saves immediately on toggle.
 
-### Security & Priority UI (Dev C)
-- Increased bcrypt hashing rounds to 12 during user registration for stronger password hashing.
+### Security Enhancement & Priority UI (Dev F — Replit)
+- Fixed critical bug in task update route: removed references to undefined `updates` and `oldValues` variables that would crash the PUT endpoint.
+- Verified bcrypt hashing remains at 12 rounds for password security.
+- Improved completedAt logic: now checks `beforeChanges.status !== 'done'` instead of `!task.completedAt` to correctly handle re-opening and re-completing tasks.
+- Notification triggers in PUT route now correctly reference `assigneeId`, `oldAssigneeId`, `beforeChanges.status` instead of broken variable names.
 - Task cards display priority as capitalized, color-coded badges (Low green, Medium blue, High orange, Critical red).
 
 ### Comments & Activity Timeline (Dev C — Copilot)
@@ -269,3 +272,4 @@ frontend/
 | G8 | Dev C (Copilot) | Separated comment routes into dedicated file; added comments RBAC resource; unified activity timeline | 2026-06-14 |
 | G9 | Dev D (Windsurf) | Fixed reports routes to use req.params.orgId; added mergeParams; fixed frontend API route mismatch and imports | 2026-06-14 |
 | G10 | Dev E (Lovable) | Added task_commented notification type; comment triggers notify assignee/creator; fixed notifications mergeParams; fixed api.js typo | 2026-06-14 |
+| G11 | Dev F (Replit) | Fixed critical task update bug (undefined variables); verified bcrypt 12 rounds; improved completedAt logic | 2026-06-14 |
