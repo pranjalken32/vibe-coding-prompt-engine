@@ -1,8 +1,8 @@
 # Genesis Prompt G1 — Enterprise Task Management Platform (ETMP)
 
-**Version:** G6 (Dev F — Task Templates & Recurring Tasks)
+**Version:** G11 (Dev F — Security Enhancement & Priority UI)
 **Last Updated By:** Dev F (Replit)
-**Date:** 2026-02-15
+**Date:** 2026-06-14
 
 ---
 
@@ -38,11 +38,11 @@ const item = await Model.findById(req.params.id);
 
 Three roles exist: `admin`, `manager`, `member`. The permission matrix is in `backend/utils/permissions.js`:
 
-| Role | Tasks | Users | Audit Logs | Dashboard | Organization | Notifications | Reports |
-|------|-------|-------|-----------|-----------|-------------|---------------|---------|
-| admin | create, read, update, delete, assign | create, read, update, delete, changeRole | read | read | read, update | read, update | read |
-| manager | create, read, update, assign | read | read | read | — | read, update | read |
-| member | create, read, update | read | — | read | — | read, update | read |
+| Role | Tasks | Users | Audit Logs | Dashboard | Organization | Notifications | Reports | Templates | Comments |
+|------|-------|-------|-----------|-----------|-------------|---------------|---------|-----------|----------|
+| admin | create, read, update, delete, assign | create, read, update, delete, changeRole | read | read | read, update | read, update | read | create, read, update, delete | create, read |
+| manager | create, read, update, assign | read | read | read | — | read, update | read | create, read, update | create, read |
+| member | create, read, update | read | — | read | — | read, update | read | read | create, read |
 
 Every protected route MUST use:
 1. `authMiddleware` — verifies JWT token, attaches `req.user` (from `backend/middleware/auth.js`)
@@ -167,7 +167,7 @@ frontend/
 - GET `/api/v1/orgs/:orgId/users` — List org users
 - PUT `/api/v1/orgs/:orgId/users/:id/role` — Change user role (admin only, audit logged)
 
-### Notifications (backend/routes/notifications.js) — Added by Dev B
+### Notifications (backend/routes/notifications.js) — Enhanced by Dev E
 - GET `/api/v1/orgs/:orgId/notifications` — List notifications for current user (paginated, supports `?unreadOnly=true`)
 - GET `/api/v1/orgs/:orgId/notifications/unread-count` — Get unread notification count
 - PUT `/api/v1/orgs/:orgId/notifications/:id/read` — Mark single notification as read (audit logged)
@@ -175,10 +175,11 @@ frontend/
 - GET `/api/v1/orgs/:orgId/notifications/preferences` — Get user's notification preferences
 - PUT `/api/v1/orgs/:orgId/notifications/preferences` — Update notification preferences (audit logged)
 
-**Notification triggers (in backend/routes/tasks.js):**
-- When a task is created with an assignee, a `task_assigned` notification is sent to the assignee
-- When a task's assignee is changed, a `task_assigned` notification is sent to the new assignee
-- When a task's status changes, a `task_status_changed` notification is sent to the task creator
+**Notification triggers:**
+- When a task is created with an assignee, a `task_assigned` notification is sent to the assignee (in tasks.js)
+- When a task's assignee is changed, a `task_assigned` notification is sent to the new assignee (in tasks.js)
+- When a task's status changes, a `task_status_changed` notification is sent to the task creator (in tasks.js)
+- When a comment is added to a task, a `task_commented` notification is sent to the assignee and creator (in taskComments.js) — Added by Dev E
 - Notifications are NOT sent when the triggering user is the same as the recipient (no self-notifications)
 
 ### Reports (backend/routes/reports.js) — Added by Dev D
@@ -200,7 +201,14 @@ frontend/
 - **Clear Filters** — Button to reset all filters at once
 - All filters work together and update the task list in real time (debounced by React state)
 
-### Reports Module — Added by Dev D
+### Reports & Search/Filtering (Dev D — Windsurf)
+- Reports routes under `/api/v1/orgs/:orgId/reports` with `mergeParams: true` for proper orgId access from route params.
+- GET `/task-distribution` — Task counts grouped by status and priority (aggregation pipeline).
+- GET `/tasks-over-time` — Tasks completed per day over configurable period (default 30 days).
+- GET `/team-workload` — Task counts per assignee with status breakdown.
+- All report routes use `req.params.orgId` (not `req.user.orgId`) for consistent multi-tenancy filtering.
+- Fixed frontend API route mismatch (`tasks-completed-over-time` → `tasks-over-time`).
+- Fixed Reports.jsx to use named API exports instead of broken `{ api }` import.
 - **Reports page** (`frontend/src/pages/Reports.jsx`) — Accessible via "Reports" link in navigation (all roles can access)
 - **Task Distribution by Status** — Bar chart showing count of tasks in each status (Open, In Progress, Review, Done)
 - **Task Distribution by Priority** — Pie chart showing count of tasks by priority level (Low, Medium, High, Critical) with color-coded legend
@@ -213,30 +221,40 @@ frontend/
 - **NotificationBell** (`frontend/src/components/NotificationBell.jsx`) — Bell icon in header with unread count badge, dropdown showing recent notifications, mark as read / mark all read. Polls unread count every 30 seconds. Closes on outside click.
 - **NotificationPreferences** (`frontend/src/pages/NotificationPreferences.jsx`) — Toggle page for email and in-app notification preferences with toggle switches. Saves immediately on toggle.
 
-### Security & Priority UI (Dev C)
-- Increased bcrypt hashing rounds to 12 during user registration for stronger password hashing.
+### Security Enhancement & Priority UI (Dev F — Replit)
+- Fixed critical bug in task update route: removed references to undefined `updates` and `oldValues` variables that would crash the PUT endpoint.
+- Verified bcrypt hashing remains at 12 rounds for password security.
+- Improved completedAt logic: now checks `beforeChanges.status !== 'done'` instead of `!task.completedAt` to correctly handle re-opening and re-completing tasks.
+- Notification triggers in PUT route now correctly reference `assigneeId`, `oldAssigneeId`, `beforeChanges.status` instead of broken variable names.
 - Task cards display priority as capitalized, color-coded badges (Low green, Medium blue, High orange, Critical red).
 
-### Comments & Activity Timeline (Dev E)
-- Users can add comments to any task they can view.
-- Added a Task Detail page with task info at the top and an Activity timeline below.
-- Activity timeline shows chronological events including status changes, assignee changes, and comments, with actor and timestamp.
+### Comments & Activity Timeline (Dev C — Copilot)
+- TaskComment model with orgId, taskId, userId, body, timestamps.
+- Dedicated `backend/routes/taskComments.js` route file mounted at `/api/v1/orgs/:orgId/tasks` with `mergeParams: true`.
+- GET `/:id/comments` — List comments for a task (orgId-filtered).
+- POST `/:id/comments` — Add comment (audit logged, orgId-filtered).
+- GET `/:id/activity` — Unified activity timeline combining audit logs (status changes, assignee changes, task updates) and comments in chronological order.
+- `comments` resource added to RBAC permissions (all roles: create, read).
+- Task Detail page (`frontend/src/pages/TaskDetail.jsx`) shows task info, comment form, and activity timeline.
 
-### Task Templates & Recurring Tasks (Dev F)
-- Admins can create, update, and delete reusable task templates with pre-filled fields.
-- Any user can create a new task from a template.
-- Users can set tasks to recur daily, weekly, or monthly.
-- A scheduled job runs daily to create new instances of recurring tasks.
-- Added a "Templates" page to manage task templates.
+### Task Templates & Recurring Tasks (Dev B — Devin)
+- TaskTemplate model with orgId, name, title, description, priority, assigneeId, tags, isRecurring, recurrence, createdBy.
+- CRUD routes under `/api/v1/orgs/:orgId/task-templates` with explicit `templates` resource permissions.
+- Admins: create, read, update, delete. Managers: create, read, update. Members: read (can create tasks from templates).
+- Create-task-from-template endpoint (`POST /:id/create-task`) copies all fields including tags and recurrence.
+- Task model supports recurrence fields: `isRecurring`, `recurrence` (daily/weekly/monthly), `nextRecurrence`.
+- Scheduled cron job (`backend/utils/recurringTasks.js`) runs daily at midnight to create new instances of recurring tasks.
+- logAudit on all write operations (create, update, delete template; create task from template).
+- Frontend: TaskTemplates page and TaskTemplateForm component for managing templates.
 
 ### Data Models
 - **Organization:** name, slug, plan, settings
 - **User:** orgId, name, email, passwordHash, role, notificationPrefs, lastLoginAt
 - **Task:** orgId, title, description, status (open/in_progress/review/done), priority (low/medium/high/critical), assigneeId, createdBy, tags, dueDate, completedAt, isRecurring, recurrence, nextRecurrence
 - **AuditLog:** orgId, userId, action, resource, resourceId, changes, ipAddress
-- **Notification:** orgId, recipientId, type (task_assigned/task_status_changed), title, message, taskId, triggeredBy, read, readAt — Added by Dev B
-- **TaskComment:** orgId, taskId, userId, body, timestamps — Added by Dev E
-- **TaskTemplate:** orgId, name, title, description, priority, assigneeId, createdBy, timestamps — Added by Dev F
+- **Notification:** orgId, recipientId, type (task_assigned/task_status_changed/task_commented), title, message, taskId, triggeredBy, read, readAt — Enhanced by Dev E
+- **TaskComment:** orgId, taskId, userId, body, timestamps — Refactored by Dev C
+- **TaskTemplate:** orgId, name, title, description, priority, assigneeId, tags, isRecurring, recurrence, createdBy, timestamps — Enhanced by Dev B
 
 ---
 
@@ -250,3 +268,8 @@ frontend/
 | G4 | Dev D (Windsurf) | Added reports module with charts (task distribution, completion over time, team workload) and search/filtering on tasks page (search bar + status/priority/assignee filters) | 2026-02-15 |
 | G5 | Dev E (GitHub Copilot) | Added task comments and unified activity timeline; introduced Task Detail page | 2026-02-15 |
 | G6 | Dev F (Replit) | Added task templates and recurring tasks | 2026-02-15 |
+| G7 | Dev B (Devin) | Enhanced task templates with explicit permissions, tags, recurrence support; proper RBAC for templates resource | 2026-06-14 |
+| G8 | Dev C (Copilot) | Separated comment routes into dedicated file; added comments RBAC resource; unified activity timeline | 2026-06-14 |
+| G9 | Dev D (Windsurf) | Fixed reports routes to use req.params.orgId; added mergeParams; fixed frontend API route mismatch and imports | 2026-06-14 |
+| G10 | Dev E (Lovable) | Added task_commented notification type; comment triggers notify assignee/creator; fixed notifications mergeParams; fixed api.js typo | 2026-06-14 |
+| G11 | Dev F (Replit) | Fixed critical task update bug (undefined variables); verified bcrypt 12 rounds; improved completedAt logic | 2026-06-14 |

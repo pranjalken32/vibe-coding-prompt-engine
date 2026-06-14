@@ -40,14 +40,14 @@ export const getAuditLogs = (orgId, params) => api.get(`/orgs/${orgId}/audit-log
 // Notifications
 export const getNotifications = (orgId, params) => api.get(`/orgs/${orgId}/notifications`, { params });
 export const getUnreadNotificationCount = (orgId) => api.get(`/orgs/${orgId}/notifications/unread-count`);
-export const markNotificationAsRead = (orgI, notificationId) => api.put(`/orgs/${orgId}/notifications/${notificationId}/read`);
+export const markNotificationAsRead = (orgId, notificationId) => api.put(`/orgs/${orgId}/notifications/${notificationId}/read`);
 export const markAllNotificationsAsRead = (orgId) => api.put(`/orgs/${orgId}/notifications/mark-all-read`);
 export const getNotificationPreferences = (orgId) => api.get(`/orgs/${orgId}/notifications/preferences`);
 export const updateNotificationPreferences = (orgId, prefs) => api.put(`/orgs/${orgId}/notifications/preferences`, prefs);
 
 // Reports
 export const getReportTaskDistribution = (orgId) => api.get(`/orgs/${orgId}/reports/task-distribution`);
-export const getReportTasksOverTime = (orgId) => api.get(`/orgs/${orgId}/reports/tasks-completed-over-time`);
+export const getReportTasksOverTime = (orgId) => api.get(`/orgs/${orgId}/reports/tasks-over-time`);
 export const getReportTeamWorkload = (orgId) => api.get(`/orgs/${orgId}/reports/team-workload`);
 
 // Task Templates

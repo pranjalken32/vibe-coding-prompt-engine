@@ -7,6 +7,8 @@ const ROLE_PERMISSIONS = {
     organization: ['read', 'update'],
     notifications: ['read', 'update'],
     reports: ['read'],
+    templates: ['create', 'read', 'update', 'delete'],
+    comments: ['create', 'read'],
   },
   manager: {
     tasks: ['create', 'read', 'update', 'assign'],
@@ -15,6 +17,8 @@ const ROLE_PERMISSIONS = {
     dashboard: ['read'],
     notifications: ['read', 'update'],
     reports: ['read'],
+    templates: ['create', 'read', 'update'],
+    comments: ['create', 'read'],
   },
   member: {
     tasks: ['create', 'read', 'update'],
@@ -22,15 +26,10 @@ const ROLE_PERMISSIONS = {
     dashboard: ['read'],
     notifications: ['read', 'update'],
     reports: ['read'],
+    templates: ['read'],
+    comments: ['create', 'read'],
   },
 };
-
-// Add task_template permissions for all roles that have task permissions
-for (const role in ROLE_PERMISSIONS) {
-    if (ROLE_PERMISSIONS[role].tasks) {
-        ROLE_PERMISSIONS[role].task_template = ROLE_PERMISSIONS[role].tasks;
-    }
-}
 
 function getPermissions(role) {
   return ROLE_PERMISSIONS[role] || {};

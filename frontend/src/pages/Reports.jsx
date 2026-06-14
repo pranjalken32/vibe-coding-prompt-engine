@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { api } from '../utils/api';
+import { getReportTaskDistribution, getReportTasksOverTime, getReportTeamWorkload } from '../utils/api';
 
 export default function Reports() {
   const [taskDistribution, setTaskDistribution] = useState(null);
@@ -32,14 +32,16 @@ export default function Reports() {
   async function loadReportData() {
     setLoading(true);
     try {
+      const user = JSON.parse(localStorage.getItem('user') || '{}');
+      const orgId = user.orgId;
       const [distRes, timeRes, workloadRes] = await Promise.all([
-        api.getTaskDistribution(),
-        api.getTasksOverTime(),
-        api.getTeamWorkload(),
+        getReportTaskDistribution(orgId),
+        getReportTasksOverTime(orgId),
+        getReportTeamWorkload(orgId),
       ]);
-      setTaskDistribution(distRes.data);
-      setTasksOverTime(timeRes.data);
-      setTeamWorkload(workloadRes.data);
+      setTaskDistribution(distRes.data.data);
+      setTasksOverTime(timeRes.data.data);
+      setTeamWorkload(workloadRes.data.data);
     } catch (err) {
       setError(err.message);
     } finally {

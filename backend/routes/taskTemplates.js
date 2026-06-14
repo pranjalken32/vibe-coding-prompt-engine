@@ -7,7 +7,7 @@ const Task = require('../models/Task');
 const { logAudit } = require('../utils/auditHelper');
 
 // List all task templates
-router.get('/', authMiddleware, checkPermission('read', 'tasks'), async (req, res) => {
+router.get('/', authMiddleware, checkPermission('read', 'templates'), async (req, res) => {
   try {
     const templates = await TaskTemplate.find({ orgId: req.params.orgId }).populate('assigneeId', 'name').populate('createdBy', 'name');
     res.json({ success: true, data: templates, error: null });
@@ -17,7 +17,7 @@ router.get('/', authMiddleware, checkPermission('read', 'tasks'), async (req, re
 });
 
 // Create a new task template
-router.post('/', authMiddleware, checkPermission('create', 'tasks'), async (req, res) => {
+router.post('/', authMiddleware, checkPermission('create', 'templates'), async (req, res) => {
   try {
     const { name, title, description, priority, assigneeId } = req.body;
     const { orgId } = req.params;
@@ -55,7 +55,7 @@ router.post('/', authMiddleware, checkPermission('create', 'tasks'), async (req,
 });
 
 // Get a single task template
-router.get('/:id', authMiddleware, checkPermission('read', 'tasks'), async (req, res) => {
+router.get('/:id', authMiddleware, checkPermission('read', 'templates'), async (req, res) => {
     try {
       const template = await TaskTemplate.findOne({ _id: req.params.id, orgId: req.params.orgId });
       if (!template) {
@@ -68,7 +68,7 @@ router.get('/:id', authMiddleware, checkPermission('read', 'tasks'), async (req,
 });
 
 // Update a task template
-router.put('/:id', authMiddleware, checkPermission('update', 'tasks'), async (req, res) => {
+router.put('/:id', authMiddleware, checkPermission('update', 'templates'), async (req, res) => {
   try {
     const { name, title, description, priority, assigneeId } = req.body;
     const { orgId, id } = req.params;
@@ -111,7 +111,7 @@ router.put('/:id', authMiddleware, checkPermission('update', 'tasks'), async (re
 });
 
 // Delete a task template
-router.delete('/:id', authMiddleware, checkPermission('delete', 'tasks'), async (req, res) => {
+router.delete('/:id', authMiddleware, checkPermission('delete', 'templates'), async (req, res) => {
   try {
     const { orgId, id } = req.params;
     const template = await TaskTemplate.findOneAndDelete({ _id: id, orgId });
@@ -137,7 +137,7 @@ router.delete('/:id', authMiddleware, checkPermission('delete', 'tasks'), async 
 });
 
 // Create a task from a template
-router.post('/:id/create-task', authMiddleware, checkPermission('create', 'tasks'), async (req, res) => {
+router.post('/:id/create-task', authMiddleware, checkPermission('read', 'templates'), async (req, res) => {
     try {
         const { orgId, id } = req.params;
         const template = await TaskTemplate.findOne({ _id: id, orgId });
@@ -146,17 +146,31 @@ router.post('/:id/create-task', authMiddleware, checkPermission('create', 'tasks
             return res.status(404).json({ success: false, data: null, error: 'Template not found' });
         }
 
-        const { title, description, priority, assigneeId } = template;
+        const { title, description, priority, assigneeId, tags, isRecurring, recurrence } = template;
 
-        const newTask = new Task({
+        const taskData = {
             orgId,
-            title: `${title}`,
+            title,
             description,
             priority,
             assigneeId,
             createdBy: req.user.id,
             status: 'open',
-        });
+            tags: tags || [],
+            isRecurring: isRecurring || false,
+            recurrence: recurrence || null,
+        };
+
+        if (isRecurring && recurrence) {
+            const nextDate = new Date();
+            nextDate.setHours(0, 0, 0, 0);
+            if (recurrence === 'daily') nextDate.setDate(nextDate.getDate() + 1);
+            else if (recurrence === 'weekly') nextDate.setDate(nextDate.getDate() + 7);
+            else if (recurrence === 'monthly') nextDate.setMonth(nextDate.getMonth() + 1);
+            taskData.nextRecurrence = nextDate;
+        }
+
+        const newTask = new Task(taskData);
 
         await newTask.save();
 
