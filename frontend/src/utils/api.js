@@ -45,4 +45,9 @@ export const api = {
   markAllNotificationsRead: () => request('PUT', `/orgs/${getOrgId()}/notifications/mark-all-read`),
   getNotificationPreferences: () => request('GET', `/orgs/${getOrgId()}/notifications/preferences`),
   updateNotificationPreferences: (body) => request('PUT', `/orgs/${getOrgId()}/notifications/preferences`, body),
+
+  getReportStatusDistribution: () => request('GET', `/orgs/${getOrgId()}/reports/distribution/status`),
+  getReportPriorityDistribution: () => request('GET', `/orgs/${getOrgId()}/reports/distribution/priority`),
+  getReportTasksOverTime: () => request('GET', `/orgs/${getOrgId()}/reports/tasks-over-time`),
+  getReportTeamWorkload: () => request('GET', `/orgs/${getOrgId()}/reports/team-workload`),
 };

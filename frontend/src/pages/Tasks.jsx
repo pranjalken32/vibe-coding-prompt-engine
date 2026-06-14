@@ -1,8 +1,11 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../utils/api';
 import TaskCard from '../components/TaskCard';
 import TaskForm from '../components/TaskForm';
+import TaskFilters from '../components/TaskFilters';
+
+const DEFAULT_FILTERS = { search: '', status: '', priority: '', assigneeId: '' };
 
 export default function Tasks() {
   const { user } = useAuth();
@@ -11,6 +14,7 @@ export default function Tasks() {
   const [showForm, setShowForm] = useState(false);
   const [editingTask, setEditingTask] = useState(null);
   const [error, setError] = useState('');
+  const [filters, setFilters] = useState(DEFAULT_FILTERS);
 
   const canEdit = ['admin', 'manager', 'member'].includes(user?.role);
   const canDelete = user?.role === 'admin';
@@ -29,6 +33,25 @@ export default function Tasks() {
       setError(err.message);
     }
   }
+
+  const filteredTasks = useMemo(() => {
+    return tasks.filter((task) => {
+      if (filters.status && task.status !== filters.status) return false;
+      if (filters.priority && task.priority !== filters.priority) return false;
+      if (filters.assigneeId) {
+        const taskAssigneeId = task.assigneeId?._id || task.assigneeId;
+        if (String(taskAssigneeId) !== filters.assigneeId) return false;
+      }
+      if (filters.search) {
+        const q = filters.search.toLowerCase();
+        const titleMatch = task.title?.toLowerCase().includes(q);
+        const descMatch = task.description?.toLowerCase().includes(q);
+        const tagMatch = task.tags?.some((t) => t.toLowerCase().includes(q));
+        if (!titleMatch && !descMatch && !tagMatch) return false;
+      }
+      return true;
+    });
+  }, [tasks, filters]);
 
   async function handleSubmit(formData) {
     try {
@@ -71,6 +94,12 @@ export default function Tasks() {
         )}
       </div>
       {error && <div className="error-msg">{error}</div>}
+      <TaskFilters
+        filters={filters}
+        users={users}
+        onChange={setFilters}
+        onClear={() => setFilters(DEFAULT_FILTERS)}
+      />
       {showForm && (
         <TaskForm
           task={editingTask}
@@ -79,10 +108,10 @@ export default function Tasks() {
           onCancel={() => { setShowForm(false); setEditingTask(null); }}
         />
       )}
-      {tasks.length === 0 ? (
-        <p style={{ color: '#9ca3af' }}>No tasks yet.</p>
+      {filteredTasks.length === 0 ? (
+        <p style={{ color: '#9ca3af' }}>No tasks match the current filters.</p>
       ) : (
-        tasks.map(task => (
+        filteredTasks.map(task => (
           <TaskCard
             key={task._id}
             task={task}

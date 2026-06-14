@@ -1,8 +1,8 @@
 # Genesis Prompt G1 — Enterprise Task Management Platform (ETMP)
 
-**Version:** G3 (Dev C — Security & Priority UI)
-**Last Updated By:** Dev C (GitHub Copilot)
-**Date:** 2026-02-15
+**Version:** G4 (Dev D — Reports & Search/Filtering)
+**Last Updated By:** Dev D (Windsurf)
+**Date:** 2026-06-14
 
 ---
 
@@ -38,11 +38,11 @@ const item = await Model.findById(req.params.id);
 
 Three roles exist: `admin`, `manager`, `member`. The permission matrix is in `backend/utils/permissions.js`:
 
-| Role | Tasks | Users | Audit Logs | Dashboard | Organization | Notifications |
-|------|-------|-------|-----------|-----------|-------------|---------------|
-| admin | create, read, update, delete, assign | create, read, update, delete, changeRole | read | read | read, update | read, update |
-| manager | create, read, update, assign | read | read | read | — | read, update |
-| member | create, read, update | read | — | read | — | read, update |
+| Role | Tasks | Users | Audit Logs | Dashboard | Organization | Notifications | Reports |
+|------|-------|-------|-----------|-----------|-------------|---------------|--------|
+| admin | create, read, update, delete, assign | create, read, update, delete, changeRole | read | read | read, update | read, update | read |
+| manager | create, read, update, assign | read | read | read | — | read, update | read |
+| member | create, read, update | read | — | read | — | read, update | read |
 
 Every protected route MUST use:
 1. `authMiddleware` — verifies JWT token, attaches `req.user` (from `backend/middleware/auth.js`)
@@ -196,6 +196,27 @@ frontend/
 - Increased bcrypt hashing rounds to 12 during user registration for stronger password hashing.
 - Task cards display priority as capitalized, color-coded badges (Low green, Medium blue, High orange, Critical red).
 
+### Reports Module (Dev D — Windsurf)
+- GET `/api/v1/orgs/:orgId/reports/distribution/status` — Task count grouped by status
+- GET `/api/v1/orgs/:orgId/reports/distribution/priority` — Task count grouped by priority
+- GET `/api/v1/orgs/:orgId/reports/tasks-over-time` — Tasks created per day (last 30 days)
+- GET `/api/v1/orgs/:orgId/reports/team-workload` — Tasks per assignee with status breakdown
+- All endpoints use `authMiddleware` + `checkPermission('read', 'reports')`
+- All queries filter by `orgId` from `req.user`
+- Reports permission added to all roles in `backend/utils/permissions.js`
+
+### Search & Filtering on Tasks Page (Dev D — Windsurf)
+- `TaskFilters` component (`frontend/src/components/TaskFilters.jsx`) with:
+  - Text search bar (filters by title, description, tags — client-side)
+  - Status dropdown filter (open, in_progress, review, done)
+  - Priority dropdown filter (low, medium, high, critical)
+  - Assignee dropdown filter (populated from org users)
+  - Clear Filters button (visible when any filter is active)
+- Filtering is performed client-side using `useMemo` in `Tasks.jsx`
+
+### Frontend Pages — Added by Dev D
+- **Reports** (`frontend/src/pages/Reports.jsx`) — Four HTML5 Canvas charts: status pie, priority pie, tasks-over-time bar, team workload stacked bar. No external chart libraries.
+
 ### Data Models
 - **Organization:** name, slug, plan, settings
 - **User:** orgId, name, email, passwordHash, role, notificationPrefs, lastLoginAt
@@ -212,3 +233,4 @@ frontend/
 | G1 | Dev A (Devin) | Genesis — created full app | 2026-02-15 |
 | G2 | Dev B (Devin) | Added notification system — model, API routes, bell icon with unread count dropdown, notification preferences page | 2026-02-15 |
 | G3 | Dev C (GitHub Copilot) | Strengthened password hashing (12 rounds) and added color-coded priority badges with capitalized labels | 2026-02-15 |
+| G4 | Dev D (Windsurf) | Added Reports module (4 endpoints + Canvas charts page) and Search/Filtering on Tasks page | 2026-06-14 |
