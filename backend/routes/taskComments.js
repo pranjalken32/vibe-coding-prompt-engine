@@ -6,6 +6,7 @@ const AuditLog = require('../models/AuditLog');
 const { authMiddleware } = require('../middleware/auth');
 const { checkPermission } = require('../middleware/rbac');
 const { logAudit } = require('../utils/auditHelper');
+const { createNotification } = require('../utils/notificationHelper');
 
 router.use(authMiddleware);
 
@@ -179,6 +180,31 @@ router.post('/:id/comments', checkPermission('create', 'comments'), async (req, 
       changes: { taskId, body: comment.body },
       ipAddress: req.ip,
     });
+
+    if (task.assigneeId && String(task.assigneeId) !== String(userId)) {
+      await createNotification({
+        orgId,
+        recipientId: task.assigneeId,
+        type: 'task_commented',
+        title: 'New Comment on Task',
+        message: `New comment on task "${task.title}"`,
+        taskId,
+        triggeredBy: userId,
+      });
+    }
+
+    if (task.createdBy && String(task.createdBy) !== String(userId) &&
+        String(task.createdBy) !== String(task.assigneeId)) {
+      await createNotification({
+        orgId,
+        recipientId: task.createdBy,
+        type: 'task_commented',
+        title: 'New Comment on Task',
+        message: `New comment on task "${task.title}"`,
+        taskId,
+        triggeredBy: userId,
+      });
+    }
 
     const populated = await TaskComment.findOne({ _id: comment._id, orgId })
       .populate('userId', 'name email');

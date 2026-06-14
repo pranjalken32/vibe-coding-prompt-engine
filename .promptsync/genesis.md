@@ -1,7 +1,7 @@
 # Genesis Prompt G1 — Enterprise Task Management Platform (ETMP)
 
-**Version:** G9 (Dev D — Reports & Search/Filtering)
-**Last Updated By:** Dev D (Windsurf)
+**Version:** G10 (Dev E — Notification System)
+**Last Updated By:** Dev E (Lovable)
 **Date:** 2026-06-14
 
 ---
@@ -167,7 +167,7 @@ frontend/
 - GET `/api/v1/orgs/:orgId/users` — List org users
 - PUT `/api/v1/orgs/:orgId/users/:id/role` — Change user role (admin only, audit logged)
 
-### Notifications (backend/routes/notifications.js) — Added by Dev B
+### Notifications (backend/routes/notifications.js) — Enhanced by Dev E
 - GET `/api/v1/orgs/:orgId/notifications` — List notifications for current user (paginated, supports `?unreadOnly=true`)
 - GET `/api/v1/orgs/:orgId/notifications/unread-count` — Get unread notification count
 - PUT `/api/v1/orgs/:orgId/notifications/:id/read` — Mark single notification as read (audit logged)
@@ -175,10 +175,11 @@ frontend/
 - GET `/api/v1/orgs/:orgId/notifications/preferences` — Get user's notification preferences
 - PUT `/api/v1/orgs/:orgId/notifications/preferences` — Update notification preferences (audit logged)
 
-**Notification triggers (in backend/routes/tasks.js):**
-- When a task is created with an assignee, a `task_assigned` notification is sent to the assignee
-- When a task's assignee is changed, a `task_assigned` notification is sent to the new assignee
-- When a task's status changes, a `task_status_changed` notification is sent to the task creator
+**Notification triggers:**
+- When a task is created with an assignee, a `task_assigned` notification is sent to the assignee (in tasks.js)
+- When a task's assignee is changed, a `task_assigned` notification is sent to the new assignee (in tasks.js)
+- When a task's status changes, a `task_status_changed` notification is sent to the task creator (in tasks.js)
+- When a comment is added to a task, a `task_commented` notification is sent to the assignee and creator (in taskComments.js) — Added by Dev E
 - Notifications are NOT sent when the triggering user is the same as the recipient (no self-notifications)
 
 ### Reports (backend/routes/reports.js) — Added by Dev D
@@ -248,7 +249,7 @@ frontend/
 - **User:** orgId, name, email, passwordHash, role, notificationPrefs, lastLoginAt
 - **Task:** orgId, title, description, status (open/in_progress/review/done), priority (low/medium/high/critical), assigneeId, createdBy, tags, dueDate, completedAt, isRecurring, recurrence, nextRecurrence
 - **AuditLog:** orgId, userId, action, resource, resourceId, changes, ipAddress
-- **Notification:** orgId, recipientId, type (task_assigned/task_status_changed), title, message, taskId, triggeredBy, read, readAt — Added by Dev B
+- **Notification:** orgId, recipientId, type (task_assigned/task_status_changed/task_commented), title, message, taskId, triggeredBy, read, readAt — Enhanced by Dev E
 - **TaskComment:** orgId, taskId, userId, body, timestamps — Refactored by Dev C
 - **TaskTemplate:** orgId, name, title, description, priority, assigneeId, tags, isRecurring, recurrence, createdBy, timestamps — Enhanced by Dev B
 
@@ -267,3 +268,4 @@ frontend/
 | G7 | Dev B (Devin) | Enhanced task templates with explicit permissions, tags, recurrence support; proper RBAC for templates resource | 2026-06-14 |
 | G8 | Dev C (Copilot) | Separated comment routes into dedicated file; added comments RBAC resource; unified activity timeline | 2026-06-14 |
 | G9 | Dev D (Windsurf) | Fixed reports routes to use req.params.orgId; added mergeParams; fixed frontend API route mismatch and imports | 2026-06-14 |
+| G10 | Dev E (Lovable) | Added task_commented notification type; comment triggers notify assignee/creator; fixed notifications mergeParams; fixed api.js typo | 2026-06-14 |
