@@ -1,7 +1,7 @@
 # Genesis Prompt G1 — Enterprise Task Management Platform (ETMP)
 
-**Version:** G7 (Dev B — Task Templates & Recurring Tasks)
-**Last Updated By:** Dev B (Devin)
+**Version:** G8 (Dev C — Comments & Activity Timeline)
+**Last Updated By:** Dev C (Copilot)
 **Date:** 2026-06-14
 
 ---
@@ -38,11 +38,11 @@ const item = await Model.findById(req.params.id);
 
 Three roles exist: `admin`, `manager`, `member`. The permission matrix is in `backend/utils/permissions.js`:
 
-| Role | Tasks | Users | Audit Logs | Dashboard | Organization | Notifications | Reports | Templates |
-|------|-------|-------|-----------|-----------|-------------|---------------|---------|-----------|
-| admin | create, read, update, delete, assign | create, read, update, delete, changeRole | read | read | read, update | read, update | read | create, read, update, delete |
-| manager | create, read, update, assign | read | read | read | — | read, update | read | create, read, update |
-| member | create, read, update | read | — | read | — | read, update | read | read |
+| Role | Tasks | Users | Audit Logs | Dashboard | Organization | Notifications | Reports | Templates | Comments |
+|------|-------|-------|-----------|-----------|-------------|---------------|---------|-----------|----------|
+| admin | create, read, update, delete, assign | create, read, update, delete, changeRole | read | read | read, update | read, update | read | create, read, update, delete | create, read |
+| manager | create, read, update, assign | read | read | read | — | read, update | read | create, read, update | create, read |
+| member | create, read, update | read | — | read | — | read, update | read | read | create, read |
 
 Every protected route MUST use:
 1. `authMiddleware` — verifies JWT token, attaches `req.user` (from `backend/middleware/auth.js`)
@@ -217,10 +217,14 @@ frontend/
 - Increased bcrypt hashing rounds to 12 during user registration for stronger password hashing.
 - Task cards display priority as capitalized, color-coded badges (Low green, Medium blue, High orange, Critical red).
 
-### Comments & Activity Timeline (Dev E)
-- Users can add comments to any task they can view.
-- Added a Task Detail page with task info at the top and an Activity timeline below.
-- Activity timeline shows chronological events including status changes, assignee changes, and comments, with actor and timestamp.
+### Comments & Activity Timeline (Dev C — Copilot)
+- TaskComment model with orgId, taskId, userId, body, timestamps.
+- Dedicated `backend/routes/taskComments.js` route file mounted at `/api/v1/orgs/:orgId/tasks` with `mergeParams: true`.
+- GET `/:id/comments` — List comments for a task (orgId-filtered).
+- POST `/:id/comments` — Add comment (audit logged, orgId-filtered).
+- GET `/:id/activity` — Unified activity timeline combining audit logs (status changes, assignee changes, task updates) and comments in chronological order.
+- `comments` resource added to RBAC permissions (all roles: create, read).
+- Task Detail page (`frontend/src/pages/TaskDetail.jsx`) shows task info, comment form, and activity timeline.
 
 ### Task Templates & Recurring Tasks (Dev B — Devin)
 - TaskTemplate model with orgId, name, title, description, priority, assigneeId, tags, isRecurring, recurrence, createdBy.
@@ -238,7 +242,7 @@ frontend/
 - **Task:** orgId, title, description, status (open/in_progress/review/done), priority (low/medium/high/critical), assigneeId, createdBy, tags, dueDate, completedAt, isRecurring, recurrence, nextRecurrence
 - **AuditLog:** orgId, userId, action, resource, resourceId, changes, ipAddress
 - **Notification:** orgId, recipientId, type (task_assigned/task_status_changed), title, message, taskId, triggeredBy, read, readAt — Added by Dev B
-- **TaskComment:** orgId, taskId, userId, body, timestamps — Added by Dev E
+- **TaskComment:** orgId, taskId, userId, body, timestamps — Refactored by Dev C
 - **TaskTemplate:** orgId, name, title, description, priority, assigneeId, tags, isRecurring, recurrence, createdBy, timestamps — Enhanced by Dev B
 
 ---
@@ -254,3 +258,4 @@ frontend/
 | G5 | Dev E (GitHub Copilot) | Added task comments and unified activity timeline; introduced Task Detail page | 2026-02-15 |
 | G6 | Dev F (Replit) | Added task templates and recurring tasks | 2026-02-15 |
 | G7 | Dev B (Devin) | Enhanced task templates with explicit permissions, tags, recurrence support; proper RBAC for templates resource | 2026-06-14 |
+| G8 | Dev C (Copilot) | Separated comment routes into dedicated file; added comments RBAC resource; unified activity timeline | 2026-06-14 |
