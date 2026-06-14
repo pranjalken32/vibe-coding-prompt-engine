@@ -5,6 +5,8 @@ const Organization = require('../models/Organization');
 const { generateToken } = require('../middleware/auth');
 const { logAudit } = require('../utils/auditHelper');
 
+const BCRYPT_SALT_ROUNDS = 12;
+
 const router = express.Router();
 
 router.post('/register', async (req, res) => {
@@ -28,7 +30,7 @@ router.post('/register', async (req, res) => {
       return res.status(409).json({ success: false, data: null, error: 'User already exists in this organization' });
     }
 
-    const passwordHash = await bcrypt.hash(password, 12);
+    const passwordHash = await bcrypt.hash(password, BCRYPT_SALT_ROUNDS);
 
     const isFirstUser = (await User.countDocuments({ orgId: org._id })) === 0;
 

@@ -1,8 +1,8 @@
 # Genesis Prompt G1 — Enterprise Task Management Platform (ETMP)
 
-**Version:** G6 (Dev F — Task Templates & Recurring Tasks)
-**Last Updated By:** Dev F (Replit)
-**Date:** 2026-02-15
+**Version:** G7 (Dev B — Security Enhancement & Priority UI)
+**Last Updated By:** Dev B (Devin)
+**Date:** 2026-06-14
 
 ---
 
@@ -213,8 +213,8 @@ frontend/
 - **NotificationBell** (`frontend/src/components/NotificationBell.jsx`) — Bell icon in header with unread count badge, dropdown showing recent notifications, mark as read / mark all read. Polls unread count every 30 seconds. Closes on outside click.
 - **NotificationPreferences** (`frontend/src/pages/NotificationPreferences.jsx`) — Toggle page for email and in-app notification preferences with toggle switches. Saves immediately on toggle.
 
-### Security & Priority UI (Dev C)
-- Increased bcrypt hashing rounds to 12 during user registration for stronger password hashing.
+### Security & Priority UI (Dev B — Devin, Run 5 Phase 2)
+- Increased bcrypt hashing rounds to 12 via named `BCRYPT_SALT_ROUNDS` constant for explicit security configuration.
 - Task cards display priority as capitalized, color-coded badges (Low green, Medium blue, High orange, Critical red).
 
 ### Comments & Activity Timeline (Dev E)
@@ -250,3 +250,4 @@ frontend/
 | G4 | Dev D (Windsurf) | Added reports module with charts (task distribution, completion over time, team workload) and search/filtering on tasks page (search bar + status/priority/assignee filters) | 2026-02-15 |
 | G5 | Dev E (GitHub Copilot) | Added task comments and unified activity timeline; introduced Task Detail page | 2026-02-15 |
 | G6 | Dev F (Replit) | Added task templates and recurring tasks | 2026-02-15 |
+| G7 | Dev B (Devin) | Security Enhancement — extracted BCRYPT_SALT_ROUNDS constant (12 rounds), verified priority badges | 2026-06-14 |
