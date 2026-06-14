@@ -5,17 +5,20 @@ const ROLE_PERMISSIONS = {
     auditLogs: ['read'],
     dashboard: ['read'],
     organization: ['read', 'update'],
+    comments: ['create', 'read', 'update', 'delete'],
   },
   manager: {
     tasks: ['create', 'read', 'update', 'assign'],
     users: ['read'],
     auditLogs: ['read'],
     dashboard: ['read'],
+    comments: ['create', 'read', 'update'],
   },
   member: {
     tasks: ['create', 'read', 'update'],
     users: ['read'],
     dashboard: ['read'],
+    comments: ['create', 'read', 'update'],
   },
 };
 

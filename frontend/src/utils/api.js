@@ -38,4 +38,9 @@ export const api = {
   getAuditLogs: (query = '') => request('GET', `/orgs/${getOrgId()}/audit-logs${query}`),
   getUsers: () => request('GET', `/orgs/${getOrgId()}/users`),
   updateUserRole: (id, role) => request('PUT', `/orgs/${getOrgId()}/users/${id}/role`, { role }),
+
+  getComments: (taskId, query = '') => request('GET', `/orgs/${getOrgId()}/tasks/${taskId}/comments${query}`),
+  createComment: (taskId, body) => request('POST', `/orgs/${getOrgId()}/tasks/${taskId}/comments`, body),
+  updateComment: (taskId, commentId, body) => request('PUT', `/orgs/${getOrgId()}/tasks/${taskId}/comments/${commentId}`, body),
+  deleteComment: (taskId, commentId) => request('DELETE', `/orgs/${getOrgId()}/tasks/${taskId}/comments/${commentId}`),
 };

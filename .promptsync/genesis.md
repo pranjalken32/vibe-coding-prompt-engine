@@ -1,8 +1,8 @@
 # Genesis Prompt G1 — Enterprise Task Management Platform (ETMP)
 
-**Version:** G1 (Dev A — Genesis)
-**Last Updated By:** Dev A (Devin)
-**Date:** 2026-02-15
+**Version:** G2 (Dev B — Comments)
+**Last Updated By:** Dev B (Devin)
+**Date:** 2026-06-14
 
 ---
 
@@ -38,11 +38,11 @@ const item = await Model.findById(req.params.id);
 
 Three roles exist: `admin`, `manager`, `member`. The permission matrix is in `backend/utils/permissions.js`:
 
-| Role | Tasks | Users | Audit Logs | Dashboard | Organization |
-|------|-------|-------|-----------|-----------|-------------|
-| admin | create, read, update, delete, assign | create, read, update, delete, changeRole | read | read | read, update |
-| manager | create, read, update, assign | read | read | read | — |
-| member | create, read, update | read | — | read | — |
+| Role | Tasks | Users | Audit Logs | Dashboard | Organization | Comments |
+|------|-------|-------|-----------|-----------|-------------|----------|
+| admin | create, read, update, delete, assign | create, read, update, delete, changeRole | read | read | read, update | create, read, update, delete |
+| manager | create, read, update, assign | read | read | read | — | create, read, update |
+| member | create, read, update | read | — | read | — | create, read, update |
 
 Every protected route MUST use:
 1. `authMiddleware` — verifies JWT token, attaches `req.user` (from `backend/middleware/auth.js`)
@@ -167,8 +167,14 @@ frontend/
 - GET `/api/v1/orgs/:orgId/users` — List org users
 - PUT `/api/v1/orgs/:orgId/users/:id/role` — Change user role (admin only, audit logged)
 
+### Comments & Activity Timeline (backend/routes/comments.js)
+- GET `/api/v1/orgs/:orgId/tasks/:taskId/comments` — List comments (paginated, orgId-filtered)
+- POST `/api/v1/orgs/:orgId/tasks/:taskId/comments` — Create comment (audit logged)
+- PUT `/api/v1/orgs/:orgId/tasks/:taskId/comments/:commentId` — Update comment (audit logged)
+- DELETE `/api/v1/orgs/:orgId/tasks/:taskId/comments/:commentId` — Delete comment (audit logged)
+
 ### Frontend Pages
-- Login, Register, Dashboard, Tasks (with TaskCard + TaskForm), AuditLogs
+- Login, Register, Dashboard, Tasks (with TaskCard + TaskForm), TaskDetail (with activity timeline), AuditLogs
 - Header with navigation links
 - ProtectedRoute component for auth guards
 - AuthContext for state management
@@ -179,6 +185,7 @@ frontend/
 - **User:** orgId, name, email, passwordHash, role, notificationPrefs, lastLoginAt
 - **Task:** orgId, title, description, status (open/in_progress/review/done), priority (low/medium/high/critical), assigneeId, createdBy, tags, dueDate, completedAt
 - **AuditLog:** orgId, userId, action, resource, resourceId, changes, ipAddress
+- **TaskComment:** orgId, taskId, userId, content, type (comment/status_change/assignment/priority_change), metadata
 
 ---
 
@@ -187,3 +194,4 @@ frontend/
 | Version | Developer | Action | Date |
 |---------|-----------|--------|------|
 | G1 | Dev A (Devin) | Genesis — created full app | 2026-02-15 |
+| G2 | Dev B (Devin) | Comments & Activity Timeline | 2026-06-14 |
