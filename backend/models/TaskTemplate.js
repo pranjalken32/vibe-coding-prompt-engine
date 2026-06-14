@@ -29,6 +29,13 @@ const taskTemplateSchema = new mongoose.Schema({
     type: mongoose.Schema.Types.ObjectId,
     ref: 'User',
   },
+  tags: [{ type: String, trim: true }],
+  isRecurring: { type: Boolean, default: false },
+  recurrence: {
+    type: String,
+    enum: [null, 'daily', 'weekly', 'monthly'],
+    default: null,
+  },
   createdBy: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'User',

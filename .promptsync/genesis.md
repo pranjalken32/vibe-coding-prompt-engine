@@ -1,8 +1,8 @@
 # Genesis Prompt G1 — Enterprise Task Management Platform (ETMP)
 
-**Version:** G6 (Dev F — Task Templates & Recurring Tasks)
-**Last Updated By:** Dev F (Replit)
-**Date:** 2026-02-15
+**Version:** G7 (Dev B — Task Templates & Recurring Tasks)
+**Last Updated By:** Dev B (Devin)
+**Date:** 2026-06-14
 
 ---
 
@@ -38,11 +38,11 @@ const item = await Model.findById(req.params.id);
 
 Three roles exist: `admin`, `manager`, `member`. The permission matrix is in `backend/utils/permissions.js`:
 
-| Role | Tasks | Users | Audit Logs | Dashboard | Organization | Notifications | Reports |
-|------|-------|-------|-----------|-----------|-------------|---------------|---------|
-| admin | create, read, update, delete, assign | create, read, update, delete, changeRole | read | read | read, update | read, update | read |
-| manager | create, read, update, assign | read | read | read | — | read, update | read |
-| member | create, read, update | read | — | read | — | read, update | read |
+| Role | Tasks | Users | Audit Logs | Dashboard | Organization | Notifications | Reports | Templates |
+|------|-------|-------|-----------|-----------|-------------|---------------|---------|-----------|
+| admin | create, read, update, delete, assign | create, read, update, delete, changeRole | read | read | read, update | read, update | read | create, read, update, delete |
+| manager | create, read, update, assign | read | read | read | — | read, update | read | create, read, update |
+| member | create, read, update | read | — | read | — | read, update | read | read |
 
 Every protected route MUST use:
 1. `authMiddleware` — verifies JWT token, attaches `req.user` (from `backend/middleware/auth.js`)
@@ -222,12 +222,15 @@ frontend/
 - Added a Task Detail page with task info at the top and an Activity timeline below.
 - Activity timeline shows chronological events including status changes, assignee changes, and comments, with actor and timestamp.
 
-### Task Templates & Recurring Tasks (Dev F)
-- Admins can create, update, and delete reusable task templates with pre-filled fields.
-- Any user can create a new task from a template.
-- Users can set tasks to recur daily, weekly, or monthly.
-- A scheduled job runs daily to create new instances of recurring tasks.
-- Added a "Templates" page to manage task templates.
+### Task Templates & Recurring Tasks (Dev B — Devin)
+- TaskTemplate model with orgId, name, title, description, priority, assigneeId, tags, isRecurring, recurrence, createdBy.
+- CRUD routes under `/api/v1/orgs/:orgId/task-templates` with explicit `templates` resource permissions.
+- Admins: create, read, update, delete. Managers: create, read, update. Members: read (can create tasks from templates).
+- Create-task-from-template endpoint (`POST /:id/create-task`) copies all fields including tags and recurrence.
+- Task model supports recurrence fields: `isRecurring`, `recurrence` (daily/weekly/monthly), `nextRecurrence`.
+- Scheduled cron job (`backend/utils/recurringTasks.js`) runs daily at midnight to create new instances of recurring tasks.
+- logAudit on all write operations (create, update, delete template; create task from template).
+- Frontend: TaskTemplates page and TaskTemplateForm component for managing templates.
 
 ### Data Models
 - **Organization:** name, slug, plan, settings
@@ -236,7 +239,7 @@ frontend/
 - **AuditLog:** orgId, userId, action, resource, resourceId, changes, ipAddress
 - **Notification:** orgId, recipientId, type (task_assigned/task_status_changed), title, message, taskId, triggeredBy, read, readAt — Added by Dev B
 - **TaskComment:** orgId, taskId, userId, body, timestamps — Added by Dev E
-- **TaskTemplate:** orgId, name, title, description, priority, assigneeId, createdBy, timestamps — Added by Dev F
+- **TaskTemplate:** orgId, name, title, description, priority, assigneeId, tags, isRecurring, recurrence, createdBy, timestamps — Enhanced by Dev B
 
 ---
 
@@ -250,3 +253,4 @@ frontend/
 | G4 | Dev D (Windsurf) | Added reports module with charts (task distribution, completion over time, team workload) and search/filtering on tasks page (search bar + status/priority/assignee filters) | 2026-02-15 |
 | G5 | Dev E (GitHub Copilot) | Added task comments and unified activity timeline; introduced Task Detail page | 2026-02-15 |
 | G6 | Dev F (Replit) | Added task templates and recurring tasks | 2026-02-15 |
+| G7 | Dev B (Devin) | Enhanced task templates with explicit permissions, tags, recurrence support; proper RBAC for templates resource | 2026-06-14 |
