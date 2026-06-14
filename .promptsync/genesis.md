@@ -38,11 +38,11 @@ const item = await Model.findById(req.params.id);
 
 Three roles exist: `admin`, `manager`, `member`. The permission matrix is in `backend/utils/permissions.js`:
 
-| Role | Tasks | Users | Audit Logs | Dashboard | Organization |
-|------|-------|-------|-----------|-----------|-------------|
-| admin | create, read, update, delete, assign | create, read, update, delete, changeRole | read | read | read, update |
-| manager | create, read, update, assign | read | read | read | — |
-| member | create, read, update | read | — | read | — |
+| Role | Tasks | Users | Audit Logs | Dashboard | Organization | Reports |
+|------|-------|-------|-----------|-----------|-------------|---------|
+| admin | create, read, update, delete, assign | create, read, update, delete, changeRole | read | read | read, update | create, read |
+| manager | create, read, update, assign | read | read | read | — | read |
+| member | create, read, update | read | — | read | — | read |
 
 Every protected route MUST use:
 1. `authMiddleware` — verifies JWT token, attaches `req.user` (from `backend/middleware/auth.js`)
@@ -152,7 +152,7 @@ frontend/
 - POST `/api/v1/auth/login` — Login, returns JWT token
 
 ### Tasks (backend/routes/tasks.js)
-- GET `/api/v1/orgs/:orgId/tasks` — List tasks (paginated, orgId-filtered)
+- GET `/api/v1/orgs/:orgId/tasks` — List tasks (paginated, orgId-filtered, with search/filter by status, priority, tags, and text search via `$regex`)
 - POST `/api/v1/orgs/:orgId/tasks` — Create task (audit logged)
 - PUT `/api/v1/orgs/:orgId/tasks/:id` — Update task (audit logged)
 - DELETE `/api/v1/orgs/:orgId/tasks/:id` — Delete task (audit logged)
@@ -167,9 +167,15 @@ frontend/
 - GET `/api/v1/orgs/:orgId/users` — List org users
 - PUT `/api/v1/orgs/:orgId/users/:id/role` — Change user role (admin only, audit logged)
 
+### Reports (backend/routes/reports.js)
+- GET `/api/v1/orgs/:orgId/reports/summary` — Task summary by status and priority (orgId-filtered, RBAC)
+- GET `/api/v1/orgs/:orgId/reports/completion` — Completion over time (orgId-filtered, RBAC)
+- GET `/api/v1/orgs/:orgId/reports/overdue` — Overdue tasks report (orgId-filtered, RBAC)
+- POST `/api/v1/orgs/:orgId/reports/export` — Export tasks as CSV (audit logged, RBAC)
+
 ### Frontend Pages
-- Login, Register, Dashboard, Tasks (with TaskCard + TaskForm), AuditLogs
-- Header with navigation links
+- Login, Register, Dashboard, Tasks (with TaskCard + TaskForm + search/filter bar), AuditLogs, Reports (with Canvas bar/line charts)
+- Header with navigation links (Dashboard, Tasks, Reports, Audit Logs)
 - ProtectedRoute component for auth guards
 - AuthContext for state management
 - api.js utility with auth headers and base URL
@@ -187,3 +193,4 @@ frontend/
 | Version | Developer | Action | Date |
 |---------|-----------|--------|------|
 | G1 | Dev A (Devin) | Genesis — created full app | 2026-02-15 |
+| G1.1 | Dev B (Devin) | Reports & Search/Filtering — reports endpoints, Canvas charts, task search/filter | 2026-06-14 |
